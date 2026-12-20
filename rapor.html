@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>İstanbul Toplu Taşımada Talep, Arz ve Sefer Planlaması</title>
+<meta name="description" content="İBB saatlik toplu taşıma verisiyle talep örüntüleri, hava ve takvim etkileri, sefer başına yolcu analizi ve saatlik talep tahmin modeli.">
+<style>
+:root{
+ --bg:#0b0a11; --bg2:#0f0e16; --panel:#14121d; --panel2:#191624; --cizgi:#2a2738;
+ --tx:#e8e6f0; --tx2:#b2bed6; --tx3:#8793ad;
+ --ac:#8b5cf6; --ac2:#22d3ee; --ac3:#f472b6; --w:#fbbf24; --ok:#34d399;
+ --ch-a:#8b5cf6; --ch-b:#22d3ee; --ch-c:#f472b6; --ch-w:#fbbf24;
+ --ch-grid:#2a2738; --ch-tx:#b2bed6; --ch-tx2:#8793ad; --ch-panel:#14121d; --ch-g:#34d399; --ch-kontrast:#0b0a11;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);
+ font:400 16px/1.72 "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+ -webkit-font-smoothing:antialiased}
+.sar{max-width:900px;margin:0 auto;padding:0 22px}
+h1,h2,h3{font-family:"Outfit","Inter",-apple-system,"Segoe UI",sans-serif;line-height:1.22;letter-spacing:-.015em}
+h2{font-size:27px;margin:62px 0 14px;font-weight:650}
+h3{font-size:19px;margin:34px 0 10px;font-weight:600;color:var(--tx)}
+p{margin:0 0 15px}
+a{color:var(--ac2)}
+strong{color:#fff;font-weight:600}
+em{color:var(--tx2)}
+code{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;font-size:.88em;
+ background:var(--panel2);padding:1px 6px;border-radius:5px;color:var(--ac2)}
+/* kapak */
+.kapak{background:
+  radial-gradient(1100px 440px at 8% -8%, rgba(139,92,246,.26), transparent 62%),
+  radial-gradient(760px 380px at 92% 4%, rgba(34,211,238,.13), transparent 60%),
+  linear-gradient(180deg,#120f1d 0%,var(--bg) 100%);
+  border-bottom:1px solid var(--cizgi);padding:62px 0 42px}
+.etiket{display:inline-block;font-size:11.5px;letter-spacing:.17em;text-transform:uppercase;
+ color:var(--ac2);border:1px solid rgba(34,211,238,.34);border-radius:999px;padding:5px 13px;margin-bottom:22px}
+.kapak h1{font-size:clamp(30px,5.6vw,50px);margin:0 0 18px;font-weight:700}
+.kapak h1 span{color:var(--ac)}
+.ozet-cumle{font-size:17.5px;color:var(--tx2);max-width:700px;margin:0 0 30px}
+.kunye{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:1px;
+ background:var(--cizgi);border:1px solid var(--cizgi);border-radius:12px;overflow:hidden;margin-top:28px}
+.kunye>div{background:var(--bg2);padding:15px 17px}
+.kunye dt{font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--tx3);margin-bottom:6px}
+.kunye dd{margin:0;font-size:14.5px;color:var(--tx);font-weight:500}
+.kunye dd a{color:var(--tx);text-decoration:underline;text-decoration-color:var(--ac2);text-underline-offset:3px}
+.kunye dd small{display:block;color:var(--tx3);font-weight:400;font-size:12.5px;margin-top:3px}
+/* kpi */
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px;margin:26px 0 8px}
+.kpi>div{background:var(--panel);border:1px solid var(--cizgi);border-radius:12px;padding:16px 17px}
+.kpi .d{font:650 27px/1.1 "Outfit","Inter",sans-serif;color:var(--ac);letter-spacing:-.02em}
+.kpi .d.c2{color:var(--ac2)} .kpi .d.c3{color:var(--ac3)} .kpi .d.cw{color:var(--w)}
+.kpi .e{font-size:12.5px;color:var(--tx3);margin-top:5px;line-height:1.45}
+/* icindekiler */
+.toc{background:var(--panel);border:1px solid var(--cizgi);border-radius:13px;padding:20px 24px;margin:34px 0}
+.toc h2{font-size:13px;letter-spacing:.13em;text-transform:uppercase;color:var(--tx3);margin:0 0 12px}
+.toc ol{margin:0;padding-left:20px;columns:2;column-gap:30px}
+.toc li{margin:5px 0;font-size:14.5px}
+.toc a{color:var(--tx2);text-decoration:none}
+.toc a:hover{color:var(--ac2)}
+/* kutular */
+.kutu{background:var(--panel);border:1px solid var(--cizgi);border-left:3px solid var(--ac);
+ border-radius:10px;padding:16px 20px;margin:22px 0}
+.kutu.uyari{border-left-color:var(--w)}
+.kutu.iyi{border-left-color:var(--ok)}
+.kutu.dikkat{border-left-color:var(--ac3)}
+.kutu p:last-child{margin-bottom:0}
+.kutu .bas{display:block;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;
+ color:var(--ac);margin-bottom:7px;font-weight:600}
+.kutu.uyari .bas{color:var(--w)} .kutu.iyi .bas{color:var(--ok)} .kutu.dikkat .bas{color:var(--ac3)}
+/* tablo */
+.tablo{overflow-x:auto;margin:20px 0;border:1px solid var(--cizgi);border-radius:11px;
+ -webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:540px}
+th,td{padding:9px 13px;text-align:left;border-bottom:1px solid var(--cizgi);vertical-align:top}
+th{background:var(--panel2);font-weight:600;color:var(--tx);font-size:12.5px;
+ letter-spacing:.04em;position:sticky;top:0}
+td.s,th.s{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:rgba(139,92,246,.05)}
+caption{caption-side:bottom;text-align:left;padding:10px 13px;font-size:12.5px;color:var(--tx3)}
+/* grafik */
+figure{margin:26px 0;background:var(--panel);border:1px solid var(--cizgi);border-radius:13px;
+ padding:18px 20px 14px}
+figcaption{font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--tx3);
+ margin-bottom:14px;font-weight:600}
+svg.grafik{display:block;width:100%;height:auto}
+figure svg.grafik[viewBox^="0 0 380"]{max-width:430px;margin:0 auto}
+figure .not{margin:10px 0 0;font-size:13.5px;color:var(--tx2);line-height:1.6}
+ul,ol{margin:0 0 16px;padding-left:22px}
+li{margin:6px 0}
+li::marker{color:var(--ac)}
+.ayrac{height:1px;background:var(--cizgi);margin:52px 0;border:0}
+footer{border-top:1px solid var(--cizgi);margin-top:64px;padding:30px 0 56px;
+ color:var(--tx3);font-size:13.5px}
+@media(max-width:720px){
+ body{font-size:15.5px}
+ h2{font-size:23px;margin-top:48px}
+ .toc ol{columns:1}
+ figure{overflow-x:auto;padding:14px 14px 10px}
+ figure svg.grafik[viewBox^="0 0 730"]{min-width:600px}
+ figure svg.grafik[viewBox^="0 0 380"]{min-width:0}
+ figcaption,figure .not{position:sticky;left:0;max-width:calc(100vw - 70px)}
+ figure:has(svg.grafik[viewBox^="0 0 730"]) figcaption::after{content:" ⟷ yana kaydırın";color:var(--ac2);letter-spacing:0;text-transform:none;font-weight:400}
+}
+@media print{
+ body{background:#fff;color:#111} .toc{display:none}
+ figure,.kutu,.kpi>div{break-inside:avoid}
+}
+.kutu h3{margin:0 0 8px;font-size:15.5px;font-weight:650;color:var(--ac);letter-spacing:-.005em}
+.kutu.uyari h3{color:var(--w)} .kutu.iyi h3{color:var(--ok)} .kutu.dikkat h3{color:var(--ac3)}
+.yok{color:var(--tx3);font-style:italic}
+td .yok{white-space:nowrap}
+.uyari-satir{border-left:3px solid var(--w);padding:2px 0 2px 14px;color:var(--tx2);font-size:15px;margin:18px 0}
+ul.bulgu-liste{list-style:none;padding-left:0;margin:18px 0}
+ul.bulgu-liste>li{background:var(--panel);border:1px solid var(--cizgi);border-radius:11px;
+ padding:13px 16px;margin:9px 0;font-size:15px;color:var(--tx2)}
+ol.karar{counter-reset:k;list-style:none;padding-left:0;margin:18px 0}
+ol.karar>li{counter-increment:k;position:relative;padding:3px 0 3px 42px;margin:14px 0;
+ font-size:15px;color:var(--tx2)}
+ol.karar>li::before{content:counter(k);position:absolute;left:0;top:2px;width:27px;height:27px;
+ border-radius:8px;background:var(--panel2);border:1px solid var(--cizgi);color:var(--ac);
+ font:650 13px/27px "Outfit","Inter",sans-serif;text-align:center}
+ul.sinir{list-style:none;padding-left:0;margin:14px 0}
+ul.sinir>li{position:relative;padding-left:20px;margin:10px 0;font-size:15px;color:var(--tx2)}
+ul.sinir>li::before{content:"";position:absolute;left:3px;top:10px;width:6px;height:6px;
+ border-radius:50%;background:var(--ac3)}
+.oneri{background:var(--panel);border:1px solid var(--cizgi);border-radius:13px;
+ padding:18px 20px 6px;margin:18px 0}
+.oneri h3{margin:0 0 12px;font-size:17px;color:var(--tx)}
+.oneri dl{display:grid;grid-template-columns:118px 1fr;gap:0;margin:0}
+.oneri dl>div{display:contents}
+.oneri dt{font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--tx3);
+ padding:9px 12px 9px 0;border-top:1px solid var(--cizgi)}
+.oneri dd{margin:0;padding:9px 0;font-size:14.5px;color:var(--tx2);border-top:1px solid var(--cizgi)}
+.oneri dd.uy{color:var(--w)}
+@media(max-width:560px){
+ .oneri dl{grid-template-columns:1fr}
+ .oneri dt{padding-bottom:0;border-top:1px solid var(--cizgi)}
+ .oneri dd{padding-top:2px;border-top:0}
+}
+
+/* ---- deney projesi ek sinifları ---- */
+p.formul{background:var(--panel);border:1px solid var(--cizgi);border-radius:11px;
+ padding:16px 18px;margin:18px 0;text-align:center;font-size:17px;color:var(--tx);
+ font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;overflow-x:auto}
+.pill{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.04em;
+ padding:2px 8px;border-radius:999px;white-space:nowrap;border:1px solid transparent;vertical-align:1px}
+.pill.iyi{color:var(--ok);background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.32)}
+.pill.kotu{color:var(--ac3);background:rgba(244,114,182,.12);border-color:rgba(244,114,182,.32)}
+.pill.uyari{color:var(--w);background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.32)}
+.pill.notr{color:var(--tx3);background:rgba(135,147,173,.12);border-color:rgba(135,147,173,.3)}
+/* deney gunlugu */
+.gunluk{display:grid;gap:14px;margin:22px 0}
+.gunluk-kart{background:var(--panel);border:1px solid var(--cizgi);border-radius:13px;padding:16px 18px}
+.gunluk-kart>header{display:flex;flex-wrap:wrap;align-items:center;gap:9px;
+ padding-bottom:11px;margin-bottom:12px;border-bottom:1px solid var(--cizgi)}
+.g-id{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;font-size:13px;
+ color:var(--tx);font-weight:600;letter-spacing:.02em}
+.g-guven{margin-left:auto;font-size:12px;color:var(--tx3)}
+.gunluk-kart dl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 16px;margin:0 0 13px}
+.gunluk-kart dt{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3);margin-bottom:3px}
+.gunluk-kart dd{margin:0;font-size:14.5px;color:var(--tx);font-weight:600}
+.gunluk-kart dd small{display:block;font-size:12px;color:var(--tx3);font-weight:400;margin-top:1px}
+.g-ogrenim,.g-aksiyon{font-size:14px;color:var(--tx2);margin:0 0 7px}
+.g-ogrenim strong,.g-aksiyon strong{color:var(--tx);font-weight:600}
+.g-aksiyon{margin-bottom:0}
+.g-uyari{margin-top:11px;border-left:3px solid var(--w);padding:2px 0 2px 12px;
+ font-size:13.5px;color:var(--w)}
+.g-not{margin-top:11px;border-left:3px solid var(--cizgi);padding:2px 0 2px 12px;
+ font-size:13.5px;color:var(--tx3)}
+/* alt bilgi */
+footer.alt{border-top:1px solid var(--cizgi);margin-top:72px;padding:28px 0 46px;background:var(--bg2)}
+footer.alt p{font-size:13.5px;color:var(--tx3);margin:0 0 9px}
+footer.alt p:last-child{margin-bottom:0}
+@media (max-width:620px){
+ .gunluk-kart dl{grid-template-columns:repeat(2,1fr)}
+ .g-guven{margin-left:0;width:100%}
+}
+@media (max-width:420px){ .gunluk-kart dl{grid-template-columns:1fr} }
+
+/* ---- cagri projesi ek siniflari ---- */
+.kpi-d{font-weight:700;color:#fff;white-space:nowrap}
+/* oneri kartlari */
+.oneri-liste{display:grid;gap:14px;margin:22px 0}
+.oneri-kart{background:var(--panel);border:1px solid var(--cizgi);border-radius:13px;padding:16px 18px}
+.oneri-kart>header{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;
+ padding-bottom:11px;margin-bottom:12px;border-bottom:1px solid var(--cizgi)}
+.oneri-kart>header h3{margin:0;font-size:17px;flex:1 1 auto}
+.o-no{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;font-size:13px;
+ color:var(--ac);font-weight:700;letter-spacing:.02em}
+.o-buyukluk{font-size:11.5px;color:var(--w);background:rgba(251,191,36,.12);
+ border:1px solid rgba(251,191,36,.3);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.oneri-kart dl{display:grid;gap:10px;margin:0}
+.oneri-kart dt{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3);
+ margin-bottom:2px}
+.oneri-kart dd{margin:0;font-size:14.5px;color:var(--tx2)}
+.oneri-kart dd strong{color:#fff}
+/* alt bilgi */
+footer.alt{border-top:1px solid var(--cizgi);margin-top:72px;padding:28px 0 46px;background:var(--bg2)}
+footer.alt p{font-size:13.5px;color:var(--tx3);margin:0 0 9px}
+footer.alt p:last-child{margin-bottom:0}
+@media (max-width:620px){
+ .o-buyukluk{flex-basis:100%}
+}
+/* ---- enerji projesi ek siniflari ---- */
+.firsat-kart{background:var(--panel);border:1px solid var(--cizgi);border-radius:13px;padding:16px 18px}
+.firsat-kart.yok{border-left:3px solid var(--tx3);font-style:normal}
+.f-bant{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.f-rozet{font-size:11.5px;border-radius:999px;padding:3px 10px;border:1px solid var(--cizgi);
+ color:var(--tx3);white-space:nowrap}
+.f-rozet b{color:var(--tx);font-weight:650}
+.f-rozet.ana{color:var(--ok);background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.32)}
+.f-rozet.ana b{color:var(--ok)}
+.f-rozet.z1{color:var(--ok);border-color:rgba(52,211,153,.32)}
+.f-rozet.z2{color:var(--w);border-color:rgba(251,191,36,.3)}
+.f-rozet.z3{color:var(--ac3);border-color:rgba(244,114,182,.32)}
+.formul{display:block;background:var(--bg2);border:1px solid var(--cizgi);border-radius:9px;
+ padding:11px 14px;margin:10px 0;overflow-x:auto;font-size:14px}
+.kpi-tablo td.f{font-size:13.5px;color:var(--tx2)}
+.kpi-tablo td.v{font-weight:700;color:#fff;white-space:nowrap;text-align:right}
+/* ---- formul dizgisi (cevrimdisi, KaTeX yok) ---- */
+.formul{display:block;background:var(--bg2);border:1px solid var(--cizgi);border-radius:9px;
+ padding:13px 16px;margin:11px 0;overflow-x:auto;font-size:15px;color:var(--tx);
+ font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-style:italic;
+ line-height:2.1;white-space:nowrap}
+.formul.satirici{display:inline-block;margin:0;padding:3px 9px;font-size:14px;line-height:1.9;
+ background:transparent;border:0}
+.formul sub,.formul sup{font-style:normal;font-size:.72em}
+.kesir{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+ margin:0 .25em}
+.kesir .pay{padding:0 .4em;border-bottom:1px solid currentColor;line-height:1.45}
+.kesir .payda{padding:0 .4em;line-height:1.45}
+.toplam{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+ margin:0 .18em;font-style:normal}
+.toplam .sig{font-size:1.5em;line-height:.9}
+.toplam .ust,.toplam .alt{font-size:.6em;line-height:1.2}
+.duz{font-style:normal}
+.ustcizgi{border-top:1px solid currentColor;padding-top:1px}
+td .formul{background:transparent;border:0;padding:0;margin:0;font-size:13.5px;white-space:normal}
+
+/* grid ogeleri dar ekranda kuculebilsin (min-width:auto varsayilani sayfayi genisletiyordu) */
+.oneri-liste{grid-template-columns:minmax(0,1fr)}
+.oneri-liste>*{min-width:0}
+.firsat-kart,.firsat-kart>header,.firsat-kart .f-bant,.firsat-kart dl,
+.firsat-kart dl>div,.firsat-kart dd{min-width:0}
+.firsat-kart>header h3{overflow-wrap:anywhere}
+.firsat-kart .formul{max-width:100%}
+.f-rozet{white-space:normal}
+/* grafik altindaki uzun aciklama: figcaption'in kucuk-buyuk harf stilini ezer */
+figcaption.not{font-size:13.5px;letter-spacing:0;text-transform:none;color:var(--tx2);
+ font-weight:400;margin:10px 0 0;line-height:1.6}
+</style>
+
+</head><body>
+<header class="kapak"><div class="sar">
+<span class="etiket">Ulaşım veri analitiği · vaka çalışması</span>
+<h1>İstanbul Toplu Taşımada<br><span>Talep, Arz ve Sefer Planlaması</span></h1>
+<p class="ozet-cumle">İBB'nin saatlik toplu taşıma verisinden üç ay: 47 175 598 kayıt,
+596,3 milyon yolcu, 901 hat. Rapor üç soruyu kovalıyor: talep
+<em>ne zaman</em> oluşuyor, hava ve takvim bunu <em>ne kadar</em> değiştiriyor, ve mevcut sefer
+planı talebin şekline <em>uyuyor mu</em>. Üçüncü soruda açık verinin sınırına çarpıyoruz; o sınır
+raporun bulgularından biri olarak yazıldı.</p>
+<dl class="kunye">
+<div><dt>Veri dönemi</dt><dd>01.03.2023 – 31.05.2023<small>92 gün · 2 208 saat · kesintisiz</small></dd></div>
+<div><dt>Veri kaynağı</dt><dd><a href="https://data.ibb.gov.tr/">İBB Açık Veri Portalı</a>
+<small>Saatlik Toplu Ulaşım Verisi · İBB Açık Veri Lisansı</small></dd></div>
+<div><dt>Analiz birimi</dt><dd>Hat × gün × saat<small>1 189 346 satırlık panel · 901 hat · 3 mod</small></dd></div>
+<div><dt>Ek kaynaklar</dt><dd>GTFS tarifesi, resmî sefer sayıları, ERA5 hava<small>arz verisi yalnızca doğrulanabilen hatlarda kullanıldı</small></dd></div>
+</dl></div></header><main class="sar"><nav class="toc"><h2>İçindekiler</h2><ol><li><a href="#ozet">Yönetici özeti</a></li><li><a href="#kaynak">Veri kaynağı ve kapsam</a></li><li><a href="#kalite">Veri kalitesi ve temizlik</a></li><li><a href="#karar">Ölçüm kararları</a></li><li><a href="#talep">Talep: saat, gün, hat</a></li><li><a href="#hava">Hava koşulları</a></li><li><a href="#takvim">Takvim etkileri</a></li><li><a href="#arz">Arz verisi: iki kaynak, bir çelişki</a></li><li><a href="#sefer">Sefer başına yolcu</a></li><li><a href="#oneri">Sefer sıklığı önerisi</a></li><li><a href="#model">Talep tahmin modeli</a></li><li><a href="#sinir">Ölçülemeyenler ve sınırlamalar</a></li><li><a href="#kaynakca">Kaynaklar ve yöntem</a></li></ol></nav><h2 id="ozet">1 · Yönetici özeti</h2>
+<p>İstanbul'da üç ayda 596,3 milyon biniş yapıldı. Bu rapordaki üç
+bulgunun ortak noktası şu: <strong>talep hakkında bildiklerimiz, arz hakkında
+bildiklerimizden çok daha fazla.</strong></p>
+
+<div class="kpi">
+<div><div class="d">%5,1</div>
+<div class="e">Olağan hafta içi günlerde akşam zirvesi (17–19), sabah zirvesinden (07–09)
+bu kadar yüksek</div></div>
+<div><div class="d c2">9 / 10</div><div class="e">Sefer başına yolcu yükü akşam
+sabahtan ağır olan hat; sefer sayıları ise neredeyse eşit</div></div>
+<div><div class="d c3">%-31,0</div><div class="e">Seçim pazarlarında talep,
+<em>diğer pazarların</em> ortancasına göre</div></div>
+<div><div class="d cw">%20,4</div>
+<div class="e">Yolcunun, saatlik arz verisi doğrulanabilen hatlarda taşınan payı</div></div>
+</div>
+
+<h3>Üç bulgu</h3>
+<p><strong>Bir: akşam zirvesi sabahtan ağır, tarife bunu görmüyor.</strong> Saatlik arzı
+doğrulanabilen 10 hattın 9'unda sefer başına düşen yolcu akşam zirvesinde sabah
+zirvesinden fazla. Aynı hatlarda sabah ve akşam sefer sayıları neredeyse eşit. M3'te akşam
+seferi sabahtan <em>az</em> olmasına rağmen sefer başına yolcu
+%59 fazla.</p>
+
+<p><strong>İki: takvim havadan kat kat önemli.</strong> Yağışın zirve saatlerdeki net etkisi
+%-1,1, yani pratikte sıfır. Takvim ise değiştiriyor: seçim pazarında talep diğer pazarlara göre %-31,0,
+Ramazan çalışma günü çalışma günü ortancasına göre %-6,3. Tahmin modelinde hava değişkenlerini eklemek
+test hatasını %8,4
+<em>artırdı</em>; model havasız haliyle kullanıldı.</p>
+
+<p><strong>Üç: arz verisi talep verisi kadar iyi değil.</strong> İBB'nin iki kaynağı —
+GTFS tarifesi ve resmî sefer sayıları — 17 raylı hattın
+7'sinde birbirini tutmuyor. Metrobüs ve otobüsler GTFS'te hiç yok. Sefer önerisi
+bu yüzden yalnızca doğrulanabilen hatlar için yapıldı, kalanı için yapılmadı.</p>
+
+<div class="kutu dikkat"><span class="bas">Bu rapor neyi yapmıyor</span>
+Araç içi doluluk hesaplamıyor: veri binişi sayıyor, inişi saymıyor, araç kapasitesi açık
+veride yok. Metrobüs ve otobüs hatları için sefer sıklığı önermiyor. Tekil etkinliklerin
+(konser, maç, miting) etkisini ölçmüyor; güvenilir açık kaynak bulunamadı. Parasal bir
+hesap içermiyor: veride bilet geliri yok.</div><h2 id="kaynak">2 · Veri kaynağı ve kapsam</h2>
+<p>Ana kaynak İBB Açık Veri Portalı'nın <em>Saatlik Toplu Ulaşım Verisi</em> seti. Her satır
+bir hat, bir gün, bir saat ve bir bilet türü için toplam biniş sayısını veriyor. Kişi bazlı
+veri yok; set zaten toplulaştırılmış geliyor.</p>
+
+<div class="tablo"><table class=""><thead><tr><th>Ay</th><th>Satır</th><th>Yolcu</th><th>Hat</th><th>Dosya</th></tr></thead><tbody><tr><td>2023-03</td><td>15 409 759</td><td>200,3 M</td><td>866</td><td>1,52 GB</td></tr><tr><td>2023-04</td><td>15 235 670</td><td>188,1 M</td><td>886</td><td>1,50 GB</td></tr><tr><td>2023-05</td><td>16 530 169</td><td>207,8 M</td><td>878</td><td>1,63 GB</td></tr><tr><td><strong>Toplam</strong></td><td><strong>47 175 598</strong></td><td><strong>596,3 M</strong></td><td><strong>901</strong></td><td><strong>4,65 GB</strong></td></tr></tbody></table></div>
+
+<h3>Dönem neden Mart–Mayıs 2023</h3>
+<p>Set Ocak 2020'den Aralık 2024'e kadar 60 aylık dosya içeriyor, ama hepsi kullanılabilir
+değil. İki dosya yalnızca başlık satırından ibaret (187 bayt, sıfır kayıt). Üç dosya
+komşularının beşte biri boyutunda. Bir dosya daha aynı şekilde eksik. Seçilen üç ay bu
+bozuk dosyaların hiçbirine denk gelmiyor.</p>
+<p>İkinci kısıt arz tarafından geldi: GTFS tarifesinin servis takvimi
+31.12.2022 – 31.12.2024 arasını kapsıyor. Talep ile tarifenin aynı dönemde olması şart;
+bu da pencereyi 2023–2024'e sıkıştırdı. Mart–Mayıs 2023 ayrıca iki resmî tatil, bir
+Ramazan Bayramı ve iki seçim turu içerdiği için takvim etkisini ölçmeye elverişli.</p>
+
+<h3>Yan kaynaklar</h3>
+<ul>
+<li><strong>GTFS tarifesi</strong> (İBB Açık Veri): hat × saat planlanan sefer. 17 raylı
+hat için kullanıldı, çapraz doğrulamadan geçenlerde.</li>
+<li><strong>Raylı sistemler hat bazlı sefer sayıları</strong> (İBB Açık Veri, XLSX): 2023 için hat
+başına günlük ortalama sefer. GTFS'in doğrulama ölçütü.</li>
+<li><strong>Open-Meteo ERA5</strong> (CC BY 4.0): 2208 saat sıcaklık, yağış, rüzgâr, nem.
+İstanbul'un üç noktasından alındı; sıcaklık ortalandı, yağışta <em>en yüksek</em> değer
+kullanıldı — şehrin bir yerinde yağmur varsa yolculuk etkilenir.</li>
+<li><strong>Takvim</strong>: resmî tatiller, Ramazan, okul tatilleri ve iki seçim turu elle
+kodlandı, tarihleri kaynaktan doğrulandı.</li>
+</ul><h2 id="kalite">3 · Veri kalitesi ve temizlik</h2>
+<p>47 175 598 satır okundu, 1 189 346 satırlık panele indirildi.
+Beklenmedik biçimde temiz bir set: negatif ya da sıfır yolcu yok, geçiş sayısının yolcu
+sayısından küçük olduğu tek satır yok, 92 günün hepsi eksiksiz.</p>
+
+<div class="tablo"><table class=""><thead><tr><th>Durum</th><th>Satır</th><th>Karar</th></tr></thead><tbody><tr><td>Sayım dışı işlem türü (denetim, giriş-çıkış, kullanılmayan grup)</td><td>2 760</td><td>Toplamlardan çıkarıldı</td></tr><tr><td>Boş bilet türü</td><td>261 616</td><td><code>BİLİNMİYOR</code> olarak kodlandı, satır tutuldu</td></tr><tr><td>Boş ilçe</td><td>1 216 982</td><td>Yalnızca ilçe panelinden düşüldü</td></tr><tr><td>Boş durak bilgisi</td><td>28 157 643</td><td>Sütun tamamen bırakıldı (%61 boş)</td></tr></tbody></table></div>
+
+<div class="kutu"><span class="bas">Boş alanı silmek yerine kodlamak</span>
+Boş bilet türü 261 616 satırda görünüyor. Bu satırları atmak yolcu
+toplamını düşürürdü; bilet türü bilinmiyor olsa da yolculuk gerçekleşti. Satırlar
+<code>BİLİNMİYOR</code> etiketiyle tutuldu ve yalnızca bilet türü kırılımında ayrı
+gösterildi. Aynı mantık ilçe için de geçerli: ilçe bilinmiyorsa satır ilçe panelinden
+düşer, hat panelinde kalır.</div>
+
+<figure><svg class="grafik" viewBox="0 0 730 152" width="100%" role="img" aria-label="Bilet türü dağılımı" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif"><text x="14.0" y="16.0" font-size="11" fill="var(--ch-tx,#b2bed6)" text-anchor="start" font-weight="600">Yolcunun bilet türüne dağılımı</text><rect x="14.0" y="40.0" width="265.8" height="30.0" rx="3" fill="var(--ch-a,#8b5cf6)"/><text x="146.9" y="59.0" font-size="10" fill="#0b0a12" text-anchor="middle" font-weight="600">%37,9</text><rect x="279.8" y="40.0" width="101.8" height="30.0" rx="0" fill="var(--ch-b,#22d3ee)"/><text x="330.7" y="59.0" font-size="10" fill="#0b0a12" text-anchor="middle" font-weight="600">%14,5</text><rect x="381.6" y="40.0" width="64.7" height="30.0" rx="0" fill="var(--ch-c,#f472b6)"/><text x="414.0" y="59.0" font-size="10" fill="#0b0a12" text-anchor="middle" font-weight="600">%9,2</text><rect x="446.3" y="40.0" width="269.7" height="30.0" rx="3" fill="#4b5878"/><text x="581.1" y="59.0" font-size="10" fill="var(--ch-tx,#b2bed6)" text-anchor="middle">%38,4 diğer</text><rect x="14.0" y="85.0" width="11.0" height="11.0" rx="2.5" fill="var(--ch-a,#8b5cf6)"/><text x="30.0" y="94.0" font-size="10" fill="var(--ch-tx,#b2bed6)" text-anchor="start">Tam ücretli</text><rect x="164.0" y="85.0" width="11.0" height="11.0" rx="2.5" fill="var(--ch-b,#22d3ee)"/><text x="180.0" y="94.0" font-size="10" fill="var(--ch-tx,#b2bed6)" text-anchor="start">Ücretsiz geçiş</text><rect x="314.0" y="85.0" width="11.0" height="11.0" rx="2.5" fill="var(--ch-c,#f472b6)"/><text x="330.0" y="94.0" font-size="10" fill="var(--ch-tx,#b2bed6)" text-anchor="start">Aktarma</text><rect x="464.0" y="85.0" width="11.0" height="11.0" rx="2.5" fill="#4b5878"/><text x="480.0" y="94.0" font-size="10" fill="var(--ch-tx,#b2bed6)" text-anchor="start">Diğer / sınıflanmamış</text><text x="14.0" y="120.0" font-size="10" fill="var(--ch-tx2,#8793ad)" text-anchor="start">Satır sayısına göre ücretsiz geçiş %26, aktarma %18,4 çıkıyor; yolcu ağırlıklı hesapta %14,5 ve %9,2. İkisi de doğru, denklemleri farklı.</text><text x="14.0" y="136.0" font-size="10" fill="var(--ch-tx2,#8793ad)" text-anchor="start">Rapor boyunca yolcu ağırlıklı pay kullanıldı: soru "kaç kişi", "kaç kayıt" değil.</text></svg><figcaption class="not">Yolcu ağırlıklı paylar. Satır ağırlıklı hesapla aynı veriden farklı sayılar çıkıyor.</figcaption></figure>
+
+<div class="kutu uyari"><span class="bas">Aynı veri, iki doğru cevap</span>
+Ücretsiz geçişin payı satır sayısına göre %26, yolcu sayısına göre %14,5.
+Aktarma için %18,4 ve %9,2. İkisi de doğru hesap; farkı yaratan
+paydanın ne olduğu. Ücretsiz geçiş kayıtları küçük hatlarda ve düşük yoğunluklu saatlerde
+yoğunlaştığı için satır sayısında ağırlığı büyük, yolcu sayısında küçük. Bu rapor boyunca
+<strong>yolcu ağırlıklı</strong> pay kullanıldı; sorulan soru &ldquo;kaç kişi&rdquo;,
+&ldquo;kaç kayıt&rdquo; değil.</div><h2 id="karar">4 · Ölçüm kararları</h2>
+<p>Birkaç karar sonuçları doğrudan etkiliyor; hepsi burada açık yazıldı.</p>
+<div class="tablo"><table class=""><thead><tr><th>Karar</th><th>Seçim</th><th>Gerekçe</th></tr></thead><tbody><tr><td>Yolcu mu, geçiş mi</td><td><code>number_of_passenger</code></td><td>Geçiş sayısı da taşındı ama ana ölçü yolcu; soru kaç kişi taşındığı</td></tr><tr><td>Aktarmalar</td><td>Ayrı sütunda tutuldu, toplamdan düşülmedi</td><td>Aktarma da bir biniştir ve araç kapasitesini kullanır</td></tr><tr><td>Sayım dışı işlemler</td><td>Toplamlardan çıkarıldı</td><td>Denetim ve giriş-çıkış kayıtları yolculuk değil</td></tr><tr><td>Yağışın şehir geneli ölçüsü</td><td>Üç noktanın <em>en yükseği</em></td><td>Şehrin bir yerindeki yağmur o hattaki yolculuğu etkiler; ortalama bunu söndürür</td></tr><tr><td>Sıcaklığın ölçüsü</td><td>Üç noktanın ortalaması</td><td>Noktalar arası fark ortalama 0,86 °C; ortalama temsil ediyor</td></tr><tr><td>Sefer başına yolcu</td><td>Hat içi saat karşılaştırması</td><td>Araç kapasitesi açık veride yok; hatlar birbiriyle karşılaştırılamaz</td></tr></tbody></table></div><h2 id="talep">5 · Talep: saat, gün, hat</h2>
+<figure><svg class="grafik" viewBox="0 0 730 324" width="100%" role="img" aria-label="Saatlik yolcu eğrisi" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif"><line x1="48" y1="250.0" x2="716" y2="250.0" stroke="var(--ch-grid,#2a2738)" stroke-width="1"/><text x="42.0" y="253.2" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="end">0,0 M</text><line x1="48" y1="195.0" x2="716" y2="195.0" stroke="var(--ch-grid,#2a2738)" stroke-width="1"/><text x="42.0" y="198.2" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="end">0,2 M</text><line x1="48" y1="140.0" x2="716" y2="140.0" stroke="var(--ch-grid,#2a2738)" stroke-width="1"/><text x="42.0" y="143.2" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="end">0,4 M</text><line x1="48" y1="85.0" x2="716" y2="85.0" stroke="var(--ch-grid,#2a2738)" stroke-width="1"/><text x="42.0" y="88.2" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="end">0,6 M</text><line x1="48" y1="30.0" x2="716" y2="30.0" stroke="var(--ch-grid,#2a2738)" stroke-width="1"/><text x="42.0" y="33.2" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="end">0,7 M</text><polyline points="48.0,244.8 77.0,248.8 106.1,249.4 135.1,249.6 164.2,249.5 193.2,240.9 222.3,180.5 251.3,70.0 280.3,58.7 309.4,138.1 338.4,165.9 367.5,165.2 396.5,150.6 425.6,144.8 454.6,141.0 483.7,113.0 512.7,93.8 541.7,69.9 570.8,53.6 599.8,119.1 628.9,169.5 657.9,188.6 687.0,197.0 716.0,221.7" fill="none" stroke="var(--ch-a,#8b5cf6)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><polyline points="48.0,240.0 77.0,246.4 106.1,248.2 135.1,249.0 164.2,249.1 193.2,243.6 222.3,212.6 251.3,170.0 280.3,151.9 309.4,170.5 338.4,178.3 367.5,166.7 396.5,143.5 425.6,119.3 454.6,115.4 483.7,115.6 512.7,113.9 541.7,105.0 570.8,109.2 599.8,144.9 628.9,168.6 657.9,180.4 687.0,188.3 716.0,212.4" fill="none" stroke="var(--ch-b,#22d3ee)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><polyline points="48.0,237.2 77.0,245.3 106.1,247.7 135.1,248.7 164.2,249.0 193.2,246.4 222.3,230.4 251.3,215.6 280.3,204.9 309.4,202.6 338.4,201.2 367.5,189.1 396.5,168.9 425.6,151.3 454.6,146.6 483.7,145.4 512.7,145.7 541.7,140.6 570.8,141.4 599.8,169.2 628.9,182.5 657.9,188.9 687.0,195.5 716.0,220.1" fill="none" stroke="var(--ch-c,#f472b6)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><text x="48.0" y="265.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">00</text><text x="106.1" y="265.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">02</text><text x="164.2" y="265.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">04</text><text x="222.3" y="265.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">06</text><text x="280.3" y="265.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">08</text><text x="338.4" y="265.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">10</text><text x="396.5" y="265.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">12</text><text x="454.6" y="265.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">14</text><text x="512.7" y="265.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">16</text><text x="570.8" y="265.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">18</text><text x="628.9" y="265.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">20</text><text x="687.0" y="265.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">22</text><line x1="280.3" y1="58.7" x2="280.3" y2="250" stroke="var(--ch-w,#fbbf24)" stroke-width="1" stroke-dasharray="3 3"/><text x="280.3" y="50.7" font-size="9" fill="var(--ch-w,#fbbf24)" text-anchor="middle">sabah 08:00 · 0,65 M</text><line x1="570.8" y1="53.6" x2="570.8" y2="250" stroke="var(--ch-w,#fbbf24)" stroke-width="1" stroke-dasharray="3 3"/><text x="570.8" y="45.6" font-size="9" fill="var(--ch-w,#fbbf24)" text-anchor="middle">akşam 18:00 · 0,67 M</text><rect x="48.0" y="277.0" width="11.0" height="11.0" rx="2.5" fill="var(--ch-a,#8b5cf6)"/><text x="64.0" y="286.0" font-size="10" fill="var(--ch-tx,#b2bed6)" text-anchor="start">Hafta içi</text><rect x="158.0" y="277.0" width="11.0" height="11.0" rx="2.5" fill="var(--ch-b,#22d3ee)"/><text x="174.0" y="286.0" font-size="10" fill="var(--ch-tx,#b2bed6)" text-anchor="start">Cumartesi</text><rect x="268.0" y="277.0" width="11.0" height="11.0" rx="2.5" fill="var(--ch-c,#f472b6)"/><text x="284.0" y="286.0" font-size="10" fill="var(--ch-tx,#b2bed6)" text-anchor="start">Pazar</text><text x="48.0" y="308.0" font-size="10" fill="var(--ch-tx2,#8793ad)" text-anchor="start">Hafta içi akşam zirvesi sabah zirvesinden %2,7 yüksek. Resmî tatil ve seçim günleri bu ortalamaların dışında.</text><text x="48.0" y="16.0" font-size="11" fill="var(--ch-tx,#b2bed6)" text-anchor="start" font-weight="600">Saatlik yolcu sayısı, gün tipine göre günlük ortalama</text></svg><figcaption class="not">Gün tipine göre saatlik ortalama. Resmî tatil ve seçim günleri dışarıda bırakıldı.</figcaption></figure>
+<p>Hafta içi iki zirve var ve <strong>akşam zirvesi sabahtan yüksek</strong>: 17–19 toplamı
+07–09 toplamının %5,1 üzerinde. Bu, sabah
+zirvesinin daha sivri olduğu klasik işe gidiş-geliş örüntüsünün tersi. Sebebi muhtemelen
+dağılma: sabah işe gidiş dar bir saat aralığına sıkışıyor ama akşam dönüş alışveriş,
+sosyalleşme ve farklı mesai bitişleriyle birleşiyor. Veri bu yorumu doğrulayamaz, yalnızca
+örüntüyü gösterir.</p>
+
+<figure><svg class="grafik" viewBox="0 0 730 270" width="100%" role="img" aria-label="Hat yoğunlaşması" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif"><line x1="48" y1="220.0" x2="716" y2="220.0" stroke="var(--ch-grid,#2a2738)" stroke-width="1"/><text x="42.0" y="223.2" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="end">%0</text><line x1="48" y1="182.0" x2="716" y2="182.0" stroke="var(--ch-grid,#2a2738)" stroke-width="1"/><text x="42.0" y="185.2" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="end">%20</text><line x1="48" y1="144.0" x2="716" y2="144.0" stroke="var(--ch-grid,#2a2738)" stroke-width="1"/><text x="42.0" y="147.2" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="end">%40</text><line x1="48" y1="106.0" x2="716" y2="106.0" stroke="var(--ch-grid,#2a2738)" stroke-width="1"/><text x="42.0" y="109.2" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="end">%60</text><line x1="48" y1="68.0" x2="716" y2="68.0" stroke="var(--ch-grid,#2a2738)" stroke-width="1"/><text x="42.0" y="71.2" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="end">%80</text><line x1="48" y1="30.0" x2="716" y2="30.0" stroke="var(--ch-grid,#2a2738)" stroke-width="1"/><text x="42.0" y="33.2" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="end">%100</text><polyline points="48.0,202.0 48.7,186.0 49.5,173.7 50.2,163.6 51.0,153.6 51.7,145.8 52.5,138.5 53.2,133.0 53.9,127.8 54.7,124.1 55.4,122.2 56.2,121.0 56.9,120.1 57.6,119.3 58.4,118.5 59.1,117.7 59.9,117.0 60.6,116.2 61.4,115.5 62.1,114.8 62.8,114.1 63.6,113.4 64.3,112.8 65.1,112.1 65.8,111.5 66.6,111.0 67.3,110.4 68.0,109.8 68.8,109.3 69.5,108.7 70.3,108.2 71.0,107.7 71.8,107.2 72.5,106.7 73.2,106.2 74.0,105.7 74.7,105.2 75.5,104.7 76.2,104.2 76.9,103.7 77.7,103.2 78.4,102.7 79.2,102.2 79.9,101.8 80.7,101.3 81.4,100.9 82.1,100.4 82.9,100.0 83.6,99.6 84.4,99.2 85.1,98.8 85.9,98.3 86.6,97.9 87.3,97.5 88.1,97.1 88.8,96.8 89.6,96.4 90.3,96.0 91.0,95.6 91.8,95.2 92.5,94.8 93.3,94.5 94.0,94.1 94.8,93.7 95.5,93.3 96.2,93.0 97.0,92.6 97.7,92.3 98.5,91.9 99.2,91.5 100.0,91.2 100.7,90.9 101.4,90.5 102.2,90.2 102.9,89.8 103.7,89.5 104.4,89.2 105.2,88.8 105.9,88.5 106.6,88.2 107.4,87.9 108.1,87.6 108.9,87.2 109.6,86.9 110.3,86.6 111.1,86.3 111.8,86.0 112.6,85.7 113.3,85.4 114.1,85.0 114.8,84.7 115.5,84.4 116.3,84.1 117.0,83.8 117.8,83.5 118.5,83.2 119.3,82.9 120.0,82.7 120.7,82.4 121.5,82.1 122.2,81.8 123.0,81.5 123.7,81.2 124.4,80.9 125.2,80.7 125.9,80.4 126.7,80.1 127.4,79.8 128.2,79.5 128.9,79.3 129.6,79.0 130.4,78.7 131.1,78.4 131.9,78.2 132.6,77.9 133.4,77.6 134.1,77.4 134.8,77.1 135.6,76.9 136.3,76.6 137.1,76.3 137.8,76.1 138.6,75.8 139.3,75.6 140.0,75.3 140.8,75.1 141.5,74.9 142.3,74.6 143.0,74.4 143.7,74.1 144.5,73.9 145.2,73.7 146.0,73.4 146.7,73.2 147.5,73.0 148.2,72.8 148.9,72.5 149.7,72.3 150.4,72.1 151.2,71.9 151.9,71.6 152.7,71.4 153.4,71.2 154.1,71.0 154.9,70.7 155.6,70.5 156.4,70.3 157.1,70.1 157.8,69.9 158.6,69.6 159.3,69.4 160.1,69.2 160.8,69.0 161.6,68.8 162.3,68.6 163.0,68.3 163.8,68.1 164.5,67.9 165.3,67.7 166.0,67.5 166.8,67.3 167.5,67.1 168.2,66.9 169.0,66.7 169.7,66.5 170.5,66.3 171.2,66.1 172.0,65.9 172.7,65.7 173.4,65.5 174.2,65.3 174.9,65.1 175.7,64.9 176.4,64.7 177.1,64.5 177.9,64.3 178.6,64.1 179.4,63.9 180.1,63.7 180.9,63.5 181.6,63.3 182.3,63.1 183.1,62.9 183.8,62.7 184.6,62.6 185.3,62.4 186.1,62.2 186.8,62.0 187.5,61.8 188.3,61.7 189.0,61.5 189.8,61.3 190.5,61.2 191.2,61.0 192.0,60.8 192.7,60.6 193.5,60.5 194.2,60.3 195.0,60.1 195.7,60.0 196.4,59.8 197.2,59.6 197.9,59.5 198.7,59.3 199.4,59.2 200.2,59.0 200.9,58.8 201.6,58.7 202.4,58.5 203.1,58.4 203.9,58.2 204.6,58.1 205.4,57.9 206.1,57.8 206.8,57.6 207.6,57.5 208.3,57.3 209.1,57.2 209.8,57.0 210.5,56.9 211.3,56.7 212.0,56.6 212.8,56.4 213.5,56.3 214.3,56.1 215.0,56.0 215.7,55.8 216.5,55.7 217.2,55.5 218.0,55.4 218.7,55.2 219.5,55.1 220.2,55.0 220.9,54.8 221.7,54.7 222.4,54.6 223.2,54.4 223.9,54.3 224.6,54.1 225.4,54.0 226.1,53.9 226.9,53.7 227.6,53.6 228.4,53.5 229.1,53.3 229.8,53.2 230.6,53.1 231.3,52.9 232.1,52.8 232.8,52.7 233.6,52.6 234.3,52.4 235.0,52.3 235.8,52.2 236.5,52.1 237.3,51.9 238.0,51.8 238.8,51.7 239.5,51.6 240.2,51.5 241.0,51.3 241.7,51.2 242.5,51.1 243.2,51.0 243.9,50.9 244.7,50.7 245.4,50.6 246.2,50.5 246.9,50.4 247.7,50.3 248.4,50.2 249.1,50.1 249.9,49.9 250.6,49.8 251.4,49.7 252.1,49.6 252.9,49.5 253.6,49.4 254.3,49.3 255.1,49.2 255.8,49.1 256.6,49.0 257.3,48.8 258.0,48.7 258.8,48.6 259.5,48.5 260.3,48.4 261.0,48.3 261.8,48.2 262.5,48.1 263.2,48.0 264.0,47.9 264.7,47.8 265.5,47.7 266.2,47.6 267.0,47.5 267.7,47.4 268.4,47.3 269.2,47.2 269.9,47.1 270.7,47.0 271.4,46.9 272.2,46.8 272.9,46.7 273.6,46.7 274.4,46.6 275.1,46.5 275.9,46.4 276.6,46.3 277.3,46.2 278.1,46.1 278.8,46.0 279.6,45.9 280.3,45.9 281.1,45.8 281.8,45.7 282.5,45.6 283.3,45.5 284.0,45.4 284.8,45.3 285.5,45.2 286.3,45.2 287.0,45.1 287.7,45.0 288.5,44.9 289.2,44.8 290.0,44.7 290.7,44.7 291.4,44.6 292.2,44.5 292.9,44.4 293.7,44.3 294.4,44.3 295.2,44.2 295.9,44.1 296.6,44.0 297.4,44.0 298.1,43.9 298.9,43.8 299.6,43.7 300.4,43.7 301.1,43.6 301.8,43.5 302.6,43.4 303.3,43.3 304.1,43.3 304.8,43.2 305.6,43.1 306.3,43.1 307.0,43.0 307.8,42.9 308.5,42.8 309.3,42.8 310.0,42.7 310.7,42.6 311.5,42.6 312.2,42.5 313.0,42.4 313.7,42.3 314.5,42.3 315.2,42.2 315.9,42.1 316.7,42.1 317.4,42.0 318.2,41.9 318.9,41.9 319.7,41.8 320.4,41.7 321.1,41.7 321.9,41.6 322.6,41.5 323.4,41.5 324.1,41.4 324.8,41.3 325.6,41.3 326.3,41.2 327.1,41.1 327.8,41.1 328.6,41.0 329.3,40.9 330.0,40.9 330.8,40.8 331.5,40.8 332.3,40.7 333.0,40.6 333.8,40.6 334.5,40.5 335.2,40.5 336.0,40.4 336.7,40.3 337.5,40.3 338.2,40.2 339.0,40.2 339.7,40.1 340.4,40.0 341.2,40.0 341.9,39.9 342.7,39.9 343.4,39.8 344.1,39.8 344.9,39.7 345.6,39.6 346.4,39.6 347.1,39.5 347.9,39.5 348.6,39.4 349.3,39.4 350.1,39.3 350.8,39.2 351.6,39.2 352.3,39.1 353.1,39.1 353.8,39.0 354.5,39.0 355.3,38.9 356.0,38.9 356.8,38.8 357.5,38.8 358.2,38.7 359.0,38.6 359.7,38.6 360.5,38.5 361.2,38.5 362.0,38.4 362.7,38.4 363.4,38.3 364.2,38.3 364.9,38.2 365.7,38.2 366.4,38.1 367.2,38.1 367.9,38.0 368.6,38.0 369.4,38.0 370.1,37.9 370.9,37.9 371.6,37.8 372.4,37.8 373.1,37.7 373.8,37.7 374.6,37.6 375.3,37.6 376.1,37.5 376.8,37.5 377.5,37.4 378.3,37.4 379.0,37.4 379.8,37.3 380.5,37.3 381.3,37.2 382.0,37.2 382.7,37.1 383.5,37.1 384.2,37.1 385.0,37.0 385.7,37.0 386.5,36.9 387.2,36.9 387.9,36.8 388.7,36.8 389.4,36.8 390.2,36.7 390.9,36.7 391.6,36.6 392.4,36.6 393.1,36.6 393.9,36.5 394.6,36.5 395.4,36.4 396.1,36.4 396.8,36.4 397.6,36.3 398.3,36.3 399.1,36.3 399.8,36.2 400.6,36.2 401.3,36.1 402.0,36.1 402.8,36.1 403.5,36.0 404.3,36.0 405.0,35.9 405.8,35.9 406.5,35.9 407.2,35.8 408.0,35.8 408.7,35.8 409.5,35.7 410.2,35.7 410.9,35.7 411.7,35.6 412.4,35.6 413.2,35.5 413.9,35.5 414.7,35.5 415.4,35.4 416.1,35.4 416.9,35.4 417.6,35.3 418.4,35.3 419.1,35.3 419.9,35.2 420.6,35.2 421.3,35.2 422.1,35.1 422.8,35.1 423.6,35.1 424.3,35.0 425.0,35.0 425.8,35.0 426.5,34.9 427.3,34.9 428.0,34.9 428.8,34.8 429.5,34.8 430.2,34.8 431.0,34.7 431.7,34.7 432.5,34.7 433.2,34.6 434.0,34.6 434.7,34.6 435.4,34.5 436.2,34.5 436.9,34.5 437.7,34.4 438.4,34.4 439.2,34.4 439.9,34.3 440.6,34.3 441.4,34.3 442.1,34.2 442.9,34.2 443.6,34.2 444.3,34.1 445.1,34.1 445.8,34.1 446.6,34.0 447.3,34.0 448.1,34.0 448.8,34.0 449.5,33.9 450.3,33.9 451.0,33.9 451.8,33.8 452.5,33.8 453.3,33.8 454.0,33.8 454.7,33.7 455.5,33.7 456.2,33.7 457.0,33.6 457.7,33.6 458.4,33.6 459.2,33.6 459.9,33.5 460.7,33.5 461.4,33.5 462.2,33.4 462.9,33.4 463.6,33.4 464.4,33.4 465.1,33.3 465.9,33.3 466.6,33.3 467.4,33.3 468.1,33.2 468.8,33.2 469.6,33.2 470.3,33.1 471.1,33.1 471.8,33.1 472.6,33.1 473.3,33.0 474.0,33.0 474.8,33.0 475.5,33.0 476.3,32.9 477.0,32.9 477.7,32.9 478.5,32.9 479.2,32.8 480.0,32.8 480.7,32.8 481.5,32.8 482.2,32.8 482.9,32.7 483.7,32.7 484.4,32.7 485.2,32.7 485.9,32.6 486.7,32.6 487.4,32.6 488.1,32.6 488.9,32.5 489.6,32.5 490.4,32.5 491.1,32.5 491.8,32.5 492.6,32.4 493.3,32.4 494.1,32.4 494.8,32.4 495.6,32.4 496.3,32.3 497.0,32.3 497.8,32.3 498.5,32.3 499.3,32.2 500.0,32.2 500.8,32.2 501.5,32.2 502.2,32.2 503.0,32.1 503.7,32.1 504.5,32.1 505.2,32.1 506.0,32.1 506.7,32.0 507.4,32.0 508.2,32.0 508.9,32.0 509.7,32.0 510.4,32.0 511.1,31.9 511.9,31.9 512.6,31.9 513.4,31.9 514.1,31.9 514.9,31.8 515.6,31.8 516.3,31.8 517.1,31.8 517.8,31.8 518.6,31.8 519.3,31.7 520.1,31.7 520.8,31.7 521.5,31.7 522.3,31.7 523.0,31.7 523.8,31.6 524.5,31.6 525.2,31.6 526.0,31.6 526.7,31.6 527.5,31.6 528.2,31.5 529.0,31.5 529.7,31.5 530.4,31.5 531.2,31.5 531.9,31.5 532.7,31.4 533.4,31.4 534.2,31.4 534.9,31.4 535.6,31.4 536.4,31.4 537.1,31.4 537.9,31.3 538.6,31.3 539.4,31.3 540.1,31.3 540.8,31.3 541.6,31.3 542.3,31.3 543.1,31.2 543.8,31.2 544.5,31.2 545.3,31.2 546.0,31.2 546.8,31.2 547.5,31.2 548.3,31.1 549.0,31.1 549.7,31.1 550.5,31.1 551.2,31.1 552.0,31.1 552.7,31.1 553.5,31.1 554.2,31.1 554.9,31.0 555.7,31.0 556.4,31.0 557.2,31.0 557.9,31.0 558.6,31.0 559.4,31.0 560.1,31.0 560.9,30.9 561.6,30.9 562.4,30.9 563.1,30.9 563.8,30.9 564.6,30.9 565.3,30.9 566.1,30.9 566.8,30.9 567.6,30.9 568.3,30.8 569.0,30.8 569.8,30.8 570.5,30.8 571.3,30.8 572.0,30.8 572.8,30.8 573.5,30.8 574.2,30.8 575.0,30.8 575.7,30.7 576.5,30.7 577.2,30.7 577.9,30.7 578.7,30.7 579.4,30.7 580.2,30.7 580.9,30.7 581.7,30.7 582.4,30.7 583.1,30.7 583.9,30.6 584.6,30.6 585.4,30.6 586.1,30.6 586.9,30.6 587.6,30.6 588.3,30.6 589.1,30.6 589.8,30.6 590.6,30.6 591.3,30.6 592.0,30.6 592.8,30.6 593.5,30.5 594.3,30.5 595.0,30.5 595.8,30.5 596.5,30.5 597.2,30.5 598.0,30.5 598.7,30.5 599.5,30.5 600.2,30.5 601.0,30.5 601.7,30.5 602.4,30.5 603.2,30.5 603.9,30.4 604.7,30.4 605.4,30.4 606.2,30.4 606.9,30.4 607.6,30.4 608.4,30.4 609.1,30.4 609.9,30.4 610.6,30.4 611.3,30.4 612.1,30.4 612.8,30.4 613.6,30.4 614.3,30.4 615.1,30.4 615.8,30.3 616.5,30.3 617.3,30.3 618.0,30.3 618.8,30.3 619.5,30.3 620.3,30.3 621.0,30.3 621.7,30.3 622.5,30.3 623.2,30.3 624.0,30.3 624.7,30.3 625.4,30.3 626.2,30.3 626.9,30.3 627.7,30.3 628.4,30.3 629.2,30.3 629.9,30.2 630.6,30.2 631.4,30.2 632.1,30.2 632.9,30.2 633.6,30.2 634.4,30.2 635.1,30.2 635.8,30.2 636.6,30.2 637.3,30.2 638.1,30.2 638.8,30.2 639.6,30.2 640.3,30.2 641.0,30.2 641.8,30.2 642.5,30.2 643.3,30.2 644.0,30.2 644.7,30.2 645.5,30.2 646.2,30.2 647.0,30.1 647.7,30.1 648.5,30.1 649.2,30.1 649.9,30.1 650.7,30.1 651.4,30.1 652.2,30.1 652.9,30.1 653.7,30.1 654.4,30.1 655.1,30.1 655.9,30.1 656.6,30.1 657.4,30.1 658.1,30.1 658.8,30.1 659.6,30.1 660.3,30.1 661.1,30.1 661.8,30.1 662.6,30.1 663.3,30.1 664.0,30.1 664.8,30.1 665.5,30.1 666.3,30.1 667.0,30.1 667.8,30.1 668.5,30.1 669.2,30.0 670.0,30.0 670.7,30.0 671.5,30.0 672.2,30.0 673.0,30.0 673.7,30.0 674.4,30.0 675.2,30.0 675.9,30.0 676.7,30.0 677.4,30.0 678.1,30.0 678.9,30.0 679.6,30.0 680.4,30.0 681.1,30.0 681.9,30.0 682.6,30.0 683.3,30.0 684.1,30.0 684.8,30.0 685.6,30.0 686.3,30.0 687.1,30.0 687.8,30.0 688.5,30.0 689.3,30.0 690.0,30.0 690.8,30.0 691.5,30.0 692.2,30.0 693.0,30.0 693.7,30.0 694.5,30.0 695.2,30.0 696.0,30.0 696.7,30.0 697.4,30.0 698.2,30.0 698.9,30.0 699.7,30.0 700.4,30.0 701.2,30.0 701.9,30.0 702.6,30.0 703.4,30.0 704.1,30.0 704.9,30.0 705.6,30.0 706.4,30.0 707.1,30.0 707.8,30.0 708.6,30.0 709.3,30.0 710.1,30.0 710.8,30.0 711.5,30.0 712.3,30.0 713.0,30.0 713.8,30.0 714.5,30.0 715.3,30.0 716.0,30.0" fill="none" stroke="var(--ch-a,#8b5cf6)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><line x1="54.7" y1="124.1" x2="54.7" y2="220" stroke="var(--ch-w,#fbbf24)" stroke-width="1" stroke-dasharray="3 3"/><circle cx="54.7" cy="124.1" r="3.5" fill="var(--ch-w,#fbbf24)"/><text x="61.7" y="119.1" font-size="9.5" fill="var(--ch-w,#fbbf24)" text-anchor="start">ilk 10 hat · %50,5</text><line x1="84.4" y1="99.2" x2="84.4" y2="220" stroke="var(--ch-b,#22d3ee)" stroke-width="1" stroke-dasharray="3 3"/><circle cx="84.4" cy="99.2" r="3.5" fill="var(--ch-b,#22d3ee)"/><text x="91.4" y="94.2" font-size="9.5" fill="var(--ch-b,#22d3ee)" text-anchor="start">ilk 50 hat · %63,6</text><line x1="121.5" y1="82.1" x2="121.5" y2="220" stroke="var(--ch-c,#f472b6)" stroke-width="1" stroke-dasharray="3 3"/><circle cx="121.5" cy="82.1" r="3.5" fill="var(--ch-c,#f472b6)"/><text x="128.5" y="77.1" font-size="9.5" fill="var(--ch-c,#f472b6)" text-anchor="start">ilk 100 hat · %72,6</text><text x="48.0" y="235.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">1</text><text x="196.4" y="235.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">201</text><text x="344.9" y="235.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">401</text><text x="493.3" y="235.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">601</text><text x="716.0" y="235.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">901</text><text x="48.0" y="254.0" font-size="10" fill="var(--ch-tx2,#8793ad)" text-anchor="start">901 hattın tamamı. Yalnızca 50 hatta günün 24 saatinin hepsinde veri var; kalanlar gün içinde kesintili çalışıyor.</text><text x="48.0" y="16.0" font-size="11" fill="var(--ch-tx,#b2bed6)" text-anchor="start" font-weight="600">Yolcunun hatlara dağılımı (birikimli pay)</text></svg><figcaption class="not">Hatlar yolcu sayısına göre sıralandı, birikimli pay çizildi.</figcaption></figure>
+<p>İlk 10 hat yolcunun %50,5'ini taşıyor; ilk 50 hat %63,6'ini.
+Geri kalan 851 hat üçte birden azını. Sefer planlamasında bu iyi haber: az sayıda
+hatta yapılacak doğru müdahale sistemin büyük kısmını etkiler.</p>
+
+<div class="tablo"><table class=""><thead><tr><th>Mod</th><th>Yolcu</th><th>Pay</th></tr></thead><tbody><tr><td>OTOYOL</td><td>328,1 M</td><td>%55,0</td></tr><tr><td>RAYLI</td><td>252,1 M</td><td>%42,3</td></tr><tr><td>DENİZ</td><td>16,0 M</td><td>%2,7</td></tr></tbody></table></div>
+<p>Otoyol (otobüs ve metrobüs) hâlâ en büyük mod. Raylı sistem ikinci sırada ama arz verisi
+yalnızca orada mevcut — raporun arz bölümündeki kısıt buradan geliyor.</p><h2 id="hava">6 · Hava koşulları</h2>
+<figure><svg class="grafik" viewBox="0 0 730 293" width="100%" role="img" aria-label="Yağış etkisi" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif"><line x1="52" y1="212.0" x2="716" y2="212.0" stroke="var(--ch-grid,#2a2738)" stroke-width="1"/><text x="46.0" y="215.2" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="end">%-25</text><line x1="52" y1="167.5" x2="716" y2="167.5" stroke="var(--ch-grid,#2a2738)" stroke-width="1"/><text x="46.0" y="170.7" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="end">%-14</text><line x1="52" y1="123.0" x2="716" y2="123.0" stroke="var(--ch-grid,#2a2738)" stroke-width="1"/><text x="46.0" y="126.2" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="end">%-3</text><line x1="52" y1="78.5" x2="716" y2="78.5" stroke="var(--ch-grid,#2a2738)" stroke-width="1"/><text x="46.0" y="81.7" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="end">%8</text><line x1="52" y1="34.0" x2="716" y2="34.0" stroke="var(--ch-grid,#2a2738)" stroke-width="1"/><text x="46.0" y="37.2" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="end">%20</text><rect x="56.7" y="47.0" width="18.3" height="65.1" rx="2" fill="var(--ch-g,#34d399)"/><text x="65.8" y="227.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">00</text><rect x="84.4" y="112.2" width="18.3" height="54.8" rx="2" fill="var(--ch-c,#f472b6)"/><rect x="112.0" y="112.2" width="18.3" height="59.8" rx="2" fill="var(--ch-c,#f472b6)"/><text x="121.2" y="227.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">02</text><rect x="139.7" y="112.2" width="18.3" height="37.1" rx="2" fill="var(--ch-c,#f472b6)"/><rect x="167.4" y="112.2" width="18.3" height="16.1" rx="2" fill="var(--ch-c,#f472b6)"/><text x="176.5" y="227.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">04</text><rect x="195.0" y="112.2" width="18.3" height="13.1" rx="2" fill="var(--ch-c,#f472b6)"/><rect x="222.7" y="112.2" width="18.3" height="7.1" rx="2" fill="var(--ch-c,#f472b6)"/><text x="231.8" y="227.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">06</text><rect x="250.4" y="111.5" width="18.3" height="0.7" rx="2" fill="var(--ch-g,#34d399)"/><rect x="278.0" y="99.6" width="18.3" height="12.5" rx="2" fill="var(--ch-g,#34d399)"/><text x="287.2" y="94.6" font-size="9" fill="var(--ch-g,#34d399)" text-anchor="middle">%3,1</text><text x="287.2" y="227.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">08</text><rect x="305.7" y="109.7" width="18.3" height="2.4" rx="2" fill="var(--ch-g,#34d399)"/><rect x="333.4" y="112.2" width="18.3" height="24.1" rx="2" fill="var(--ch-c,#f472b6)"/><text x="342.5" y="227.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">10</text><rect x="361.0" y="112.2" width="18.3" height="30.8" rx="2" fill="var(--ch-c,#f472b6)"/><rect x="388.7" y="112.2" width="18.3" height="25.2" rx="2" fill="var(--ch-c,#f472b6)"/><text x="397.8" y="149.4" font-size="9" fill="var(--ch-c,#f472b6)" text-anchor="middle">%-6,3</text><text x="397.8" y="227.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">12</text><rect x="416.4" y="112.2" width="18.3" height="23.7" rx="2" fill="var(--ch-c,#f472b6)"/><rect x="444.0" y="112.2" width="18.3" height="18.9" rx="2" fill="var(--ch-c,#f472b6)"/><text x="453.2" y="227.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">14</text><rect x="471.7" y="112.2" width="18.3" height="11.4" rx="2" fill="var(--ch-c,#f472b6)"/><rect x="499.4" y="112.2" width="18.3" height="12.9" rx="2" fill="var(--ch-c,#f472b6)"/><text x="508.5" y="227.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">16</text><rect x="527.0" y="111.0" width="18.3" height="1.2" rx="2" fill="var(--ch-g,#34d399)"/><rect x="554.7" y="112.2" width="18.3" height="5.9" rx="2" fill="var(--ch-c,#f472b6)"/><text x="563.8" y="227.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">18</text><rect x="582.4" y="112.2" width="18.3" height="46.1" rx="2" fill="var(--ch-c,#f472b6)"/><text x="591.5" y="170.2" font-size="9" fill="var(--ch-c,#f472b6)" text-anchor="middle">%-11,5</text><rect x="610.0" y="112.2" width="18.3" height="83.2" rx="2" fill="var(--ch-c,#f472b6)"/><text x="619.2" y="227.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">20</text><rect x="637.7" y="112.2" width="18.3" height="23.9" rx="2" fill="var(--ch-c,#f472b6)"/><rect x="665.4" y="112.2" width="18.3" height="13.5" rx="2" fill="var(--ch-c,#f472b6)"/><text x="674.5" y="227.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">22</text><rect x="693.0" y="112.2" width="18.3" height="17.0" rx="2" fill="var(--ch-c,#f472b6)"/><line x1="52" y1="112.2" x2="716" y2="112.2" stroke="var(--ch-tx2,#8793ad)" stroke-width="1.2"/><text x="52.0" y="246.0" font-size="10" fill="var(--ch-tx2,#8793ad)" text-anchor="start">Yağışlı saatin yağışsız saate göre farkı, yalnızca çalışma günleri. 513 yağışlı saat (536 mm).</text><text x="52.0" y="262.0" font-size="10" fill="var(--ch-tx2,#8793ad)" text-anchor="start">Sabah zirvesinde yağış talebi artırıyor: yürüyen ve özel araç kullanan işe gitmek zorunda,</text><text x="52.0" y="277.0" font-size="10" fill="var(--ch-tx2,#8793ad)" text-anchor="start">toplu taşımaya geçiyor. Akşam ve gündüz ise esnek yolculuklar erteleniyor.</text><text x="52.0" y="16.0" font-size="11" fill="var(--ch-tx,#b2bed6)" text-anchor="start" font-weight="600">Yağışın saatlik talebe etkisi</text></svg><figcaption class="not">Yağışlı saatin aynı saatteki yağışsız ortalamaya göre farkı.</figcaption></figure>
+<p>Beklenti yağışın talebi düşürmesiydi. Ölçüm daha ilginç bir şey söylüyor: <strong>yağış
+saate göre ters yönde çalışıyor.</strong> Sabah zirvesinde talep artıyor — işe gitmek zorunlu,
+yürüyen ya da özel araç kullanan toplu taşımaya geçiyor. Gündüz ve akşam ise düşüyor; o
+saatlerdeki yolculukların bir kısmı ertelenebilir.</p>
+<p>Zirve saatlerin tamamında net etki %-1,1 düzeyinde, yani pratikte sıfır.
+Sabahtaki artış (%3,1 saat 08'de) ile akşamdaki düşüş
+(%-11,5 saat 19'da) birbirini büyük ölçüde götürüyor. Kuvvetli yağışta
+bile tablo değişmiyor. Üç aylık pencerede 513 yağışlı saat var
+(%23,2), 43 tanesi kuvvetli; örneklem
+sabah/akşam ayrımı için yeterli, daha ince kırılımlar için değil.</p>
+<div class="kutu"><span class="bas">Bu bir nedensellik iddiası değil</span>
+Yağışlı saatler rastgele dağılmıyor: mevsim, haftanın günü ve saat ile birlikte hareket
+ediyorlar. Buradaki sayılar koşullu ortalama farkıdır. Yağışın nedensel etkisini ölçmek
+için daha uzun bir pencere ve mevsim kontrolü gerekir.</div><h2 id="takvim">7 · Takvim etkileri</h2>
+<figure><svg class="grafik" viewBox="0 0 730 278" width="100%" role="img" aria-label="Günlük yolcu serisi" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif"><rect x="209.5" y="32.0" width="205.5" height="196.0" rx="0" fill="var(--ch-b,#22d3ee)" opacity="0.07"/><line x1="48" y1="228.0" x2="716" y2="228.0" stroke="var(--ch-grid,#2a2738)" stroke-width="1"/><text x="42.0" y="231.2" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="end">0 M</text><line x1="48" y1="179.0" x2="716" y2="179.0" stroke="var(--ch-grid,#2a2738)" stroke-width="1"/><text x="42.0" y="182.2" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="end">2 M</text><line x1="48" y1="130.0" x2="716" y2="130.0" stroke="var(--ch-grid,#2a2738)" stroke-width="1"/><text x="42.0" y="133.2" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="end">4 M</text><line x1="48" y1="81.0" x2="716" y2="81.0" stroke="var(--ch-grid,#2a2738)" stroke-width="1"/><text x="42.0" y="84.2" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="end">6 M</text><line x1="48" y1="32.0" x2="716" y2="32.0" stroke="var(--ch-grid,#2a2738)" stroke-width="1"/><text x="42.0" y="35.2" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="end">8 M</text><text x="312.3" y="44.0" font-size="9" fill="var(--ch-b,#22d3ee)" text-anchor="middle">Ramazan</text><polyline points="48.0,66.8 55.3,66.3 62.7,61.4 70.0,88.8 77.4,127.7 84.7,64.3 92.0,61.7 99.4,61.3 106.7,58.0 114.1,54.3 121.4,97.1 128.7,129.4 136.1,65.2 143.4,58.9 150.8,54.8 158.1,62.1 165.5,66.6 172.8,96.1 180.1,136.2 187.5,56.1 194.8,49.8 202.2,60.6 209.5,82.6 216.8,72.6 224.2,103.4 231.5,147.6 238.9,67.8 246.2,88.3 253.5,83.6 260.9,72.4 268.2,70.6 275.6,98.4 282.9,138.4 290.2,70.1 297.6,69.7 304.9,72.5 312.3,67.1 319.6,65.5 326.9,91.0 334.3,132.9 341.6,79.5 349.0,75.3 356.3,74.7 363.6,61.9 371.0,56.6 378.3,89.8 385.7,126.1 393.0,73.3 400.4,78.1 407.7,79.2 415.0,111.3 422.4,107.3 429.7,75.4 437.1,93.4 444.4,64.1 451.7,60.4 459.1,65.3 466.4,80.7 473.8,50.7 481.1,76.4 488.4,100.7 495.8,74.4 503.1,49.9 510.5,51.6 517.8,58.3 525.1,55.4 532.5,83.4 539.8,113.2 547.2,52.5 554.5,55.6 561.8,55.7 569.2,56.6 576.5,60.4 583.9,84.8 591.2,163.2 598.5,85.4 605.9,56.4 613.2,67.1 620.6,68.7 627.9,71.8 635.3,85.6 642.6,117.5 649.9,56.1 657.3,56.4 664.6,54.1 672.0,54.0 679.3,50.7 686.6,84.6 694.0,154.4 701.3,67.3 708.7,56.8 716.0,56.5" fill="none" stroke="var(--ch-a,#8b5cf6)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="437.1" cy="93.4" r="3.6" fill="var(--ch-w,#fbbf24)"/><text x="437.1" y="109.4" font-size="9" fill="var(--ch-w,#fbbf24)" text-anchor="middle">23 Nisan</text><circle cx="495.8" cy="74.4" r="3.6" fill="var(--ch-w,#fbbf24)"/><text x="495.8" y="90.4" font-size="9" fill="var(--ch-w,#fbbf24)" text-anchor="middle">1 Mayıs</text><circle cx="591.2" cy="163.2" r="3.6" fill="var(--ch-c,#f472b6)"/><text x="591.2" y="179.2" font-size="9" fill="var(--ch-c,#f472b6)" text-anchor="middle">Seçim 1</text><circle cx="694.0" cy="154.4" r="3.6" fill="var(--ch-c,#f472b6)"/><text x="694.0" y="170.4" font-size="9" fill="var(--ch-c,#f472b6)" text-anchor="middle">Seçim 2</text><text x="48.0" y="243.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">01.03</text><text x="150.8" y="243.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">15.03</text><text x="253.5" y="243.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">29.03</text><text x="356.3" y="243.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">12.04</text><text x="459.1" y="243.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">26.04</text><text x="561.8" y="243.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">10.05</text><text x="664.6" y="243.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">24.05</text><line x1="48" y1="62.1" x2="716" y2="62.1" stroke="var(--ch-g,#34d399)" stroke-width="1" stroke-dasharray="5 4"/><text x="716.0" y="57.1" font-size="9" fill="var(--ch-g,#34d399)" text-anchor="end">çalışma günü ortancası 7,17 M</text><text x="48.0" y="262.0" font-size="10" fill="var(--ch-tx2,#8793ad)" text-anchor="start">Haftalık dalga hafta sonlarından geliyor. En derin iki çukur seçim pazarları; en yüksek sıçrama 23 Nisan.</text><text x="48.0" y="16.0" font-size="11" fill="var(--ch-tx,#b2bed6)" text-anchor="start" font-weight="600">Günlük toplam yolcu · 1 Mart – 31 Mayıs 2023</text></svg><figcaption class="not">Günlük toplam. Gölgeli bölge Ramazan; işaretli günler tatil ve seçim.</figcaption></figure>
+<div class="tablo"><table class=""><thead><tr><th>Gün tipi</th><th>Gün</th><th>Ortanca yolcu</th><th>Çalışma günü ortancasına göre</th></tr></thead><tbody><tr><td>Seçim pazarı</td><td>2</td><td>2,99 M</td><td>%-58,3</td></tr><tr><td>Hafta içine denk gelen resmî tatil</td><td>3</td><td>6,63 M</td><td>%-7,5</td></tr><tr><td>Ramazan çalışma günü</td><td>21</td><td>6,72 M</td><td>%-6,3</td></tr><tr><td>Yağışlı çalışma günü (>5 mm)</td><td>20</td><td>6,95 M</td><td>%-3,0</td></tr></tbody></table></div>
+<p>Takvim etkisi havanın bir ve iki basamak üstünde. Tablodaki karşılaştırma tabanı çalışma
+günü ortancası; seçim pazarları için bu taban iki etkiyi birbirine karıştırır, çünkü pazar
+olmanın kendisi talebi zaten düşürüyor. Seçim etkisini yalıtmak için seçim günleri
+<em>diğer pazarlarla</em> karşılaştırıldı:
+14 Mayıs %-35,4, 28 Mayıs %-26,7. Etki yalnızca
+&ldquo;pazar olması&rdquo;ndan gelmiyor.</p>
+<p>Ters yönde en büyük sapma 23 Nisan'da: Ramazan Bayramı'nın üçüncü günü ile Ulusal Egemenlik
+ve Çocuk Bayramı aynı güne denk geldi ve talep pazar ortancasının
+%36,4 üzerine çıktı. Tatil her zaman talebi düşürmüyor; <em>hangi</em> tatil
+olduğu önemli.</p>
+<div class="kutu uyari"><span class="bas">Günlük örneklem küçük</span>
+Bu tablodaki karşılaştırmalar gün düzeyinde yapılıyor ve 92 günlük bir pencerede
+seçim günü sayısı 2, hafta içine denk gelen resmî tatil 3. Saatlik karşılaştırmalar (yağış
+bölümü) binlerce gözleme dayanıyor; buradaki günlük rakamlar çok daha oynak. Yön güvenilir,
+büyüklük değil.</div><h2 id="arz">8 · Arz verisi: iki kaynak, bir çelişki</h2>
+<p>Sefer sıklığı önerebilmek için planlanan sefer sayısı gerekiyor. İBB bunu iki ayrı yerde
+yayımlıyor ve iki kaynak birbirini tutmuyor.</p>
+<figure><svg class="grafik" viewBox="0 0 730 474" width="100%" role="img" aria-label="GTFS doğrulama" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif"><text x="56.0" y="16.0" font-size="11" fill="var(--ch-tx,#b2bed6)" text-anchor="start" font-weight="600">GTFS tarifesi ile resmî sefer sayıları ne kadar örtüşüyor?</text><rect x="196.4" y="30" width="93.6" height="378" fill="var(--ch-g,#34d399)" opacity="0.07"/><line x1="243.1" y1="30" x2="243.1" y2="408" stroke="var(--ch-g,#34d399)" stroke-width="1" stroke-dasharray="4 3"/><rect x="56.0" y="34.0" width="486.6" height="15.0" rx="2.5" fill="var(--ch-w,#fbbf24)"/><text x="49.0" y="46.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">M8</text><text x="549.6" y="46.0" font-size="9" fill="var(--ch-w,#fbbf24)" text-anchor="start">2,60×   (540 / 208)</text><text x="666.0" y="46.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="start">sapma</text><rect x="56.0" y="56.0" width="234.1" height="15.0" rx="2.5" fill="var(--ch-w,#fbbf24)"/><text x="49.0" y="68.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">TF1</text><text x="297.1" y="68.0" font-size="9" fill="var(--ch-w,#fbbf24)" text-anchor="start">1,25×   (132 / 106)</text><text x="666.0" y="68.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="start">sapma</text><rect x="56.0" y="78.0" width="222.5" height="15.0" rx="2.5" fill="var(--ch-g,#34d399)"/><text x="49.0" y="90.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">F1</text><text x="285.5" y="90.0" font-size="9" fill="var(--ch-g,#34d399)" text-anchor="start">1,19×   (388 / 326)</text><text x="666.0" y="90.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="start">doğrulandı</text><rect x="56.0" y="100.0" width="213.0" height="15.0" rx="2.5" fill="var(--ch-g,#34d399)"/><text x="49.0" y="112.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">T3</text><text x="276.0" y="112.0" font-size="9" fill="var(--ch-g,#34d399)" text-anchor="start">1,14×   (83 / 73)</text><text x="666.0" y="112.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="start">doğrulandı</text><rect x="56.0" y="122.0" width="205.7" height="15.0" rx="2.5" fill="var(--ch-g,#34d399)"/><text x="49.0" y="134.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">M3</text><text x="268.7" y="134.0" font-size="9" fill="var(--ch-g,#34d399)" text-anchor="start">1,10×   (282 / 257)</text><text x="666.0" y="134.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="start">doğrulandı</text><rect x="56.0" y="144.0" width="198.4" height="15.0" rx="2.5" fill="var(--ch-g,#34d399)"/><text x="49.0" y="156.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">M4</text><text x="261.4" y="156.0" font-size="9" fill="var(--ch-g,#34d399)" text-anchor="start">1,06×   (395 / 373)</text><text x="666.0" y="156.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="start">doğrulandı</text><rect x="56.0" y="166.0" width="197.2" height="15.0" rx="2.5" fill="var(--ch-g,#34d399)"/><text x="49.0" y="178.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">M6</text><text x="260.2" y="178.0" font-size="9" fill="var(--ch-g,#34d399)" text-anchor="start">1,05×   (262 / 249)</text><text x="666.0" y="178.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="start">doğrulandı</text><rect x="56.0" y="188.0" width="192.4" height="15.0" rx="2.5" fill="var(--ch-g,#34d399)"/><text x="49.0" y="200.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">M1</text><text x="255.4" y="200.0" font-size="9" fill="var(--ch-g,#34d399)" text-anchor="start">1,03×   (676 / 658)</text><text x="666.0" y="200.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="start">doğrulandı</text><rect x="56.0" y="210.0" width="186.0" height="15.0" rx="2.5" fill="var(--ch-g,#34d399)"/><text x="49.0" y="222.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">T4</text><text x="249.0" y="222.0" font-size="9" fill="var(--ch-g,#34d399)" text-anchor="start">0,99×   (397 / 399)</text><text x="666.0" y="222.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="start">doğrulandı</text><rect x="56.0" y="232.0" width="176.5" height="15.0" rx="2.5" fill="var(--ch-g,#34d399)"/><text x="49.0" y="244.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">M2</text><text x="239.5" y="244.0" font-size="9" fill="var(--ch-g,#34d399)" text-anchor="start">0,94×   (585 / 620)</text><text x="666.0" y="244.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="start">doğrulandı</text><rect x="56.0" y="254.0" width="173.9" height="15.0" rx="2.5" fill="var(--ch-g,#34d399)"/><text x="49.0" y="266.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">M9</text><text x="236.9" y="266.0" font-size="9" fill="var(--ch-g,#34d399)" text-anchor="start">0,93×   (216 / 232)</text><text x="666.0" y="266.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="start">doğrulandı</text><rect x="56.0" y="276.0" width="162.8" height="15.0" rx="2.5" fill="var(--ch-g,#34d399)"/><text x="49.0" y="288.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">TF2</text><text x="225.8" y="288.0" font-size="9" fill="var(--ch-g,#34d399)" text-anchor="start">0,87×   (180 / 207)</text><text x="666.0" y="288.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="start">doğrulandı</text><rect x="56.0" y="298.0" width="139.4" height="15.0" rx="2.5" fill="var(--ch-w,#fbbf24)"/><text x="49.0" y="310.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">M5</text><text x="202.4" y="310.0" font-size="9" fill="var(--ch-w,#fbbf24)" text-anchor="start">0,74×   (272 / 365)</text><text x="666.0" y="310.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="start">sapma</text><rect x="56.0" y="320.0" width="125.2" height="15.0" rx="2.5" fill="var(--ch-w,#fbbf24)"/><text x="49.0" y="332.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">M7</text><text x="188.2" y="332.0" font-size="9" fill="var(--ch-w,#fbbf24)" text-anchor="start">0,67×   (364 / 544)</text><text x="666.0" y="332.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="start">sapma</text><rect x="56.0" y="342.0" width="96.9" height="15.0" rx="2.5" fill="var(--ch-w,#fbbf24)"/><text x="49.0" y="354.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">T1</text><text x="159.9" y="354.0" font-size="9" fill="var(--ch-w,#fbbf24)" text-anchor="start">0,52×   (381 / 736)</text><text x="666.0" y="354.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="start">sapma</text><rect x="56.0" y="364.0" width="0.1" height="15.0" rx="2.5" fill="var(--ch-c,#f472b6)"/><text x="49.0" y="376.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">T5</text><text x="63.0" y="376.0" font-size="9" fill="var(--ch-c,#f472b6)" text-anchor="start">0,00×   (0 / 246)</text><text x="666.0" y="376.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="start">GTFS boş</text><rect x="56.0" y="386.0" width="0.1" height="15.0" rx="2.5" fill="var(--ch-c,#f472b6)"/><text x="49.0" y="398.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">F4</text><text x="63.0" y="398.0" font-size="9" fill="var(--ch-c,#f472b6)" text-anchor="start">0,00×   (0 / 272)</text><text x="666.0" y="398.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="start">GTFS boş</text><text x="243.1" y="422.0" font-size="9" fill="var(--ch-g,#34d399)" text-anchor="middle">tam uyum</text><text x="8.0" y="442.0" font-size="10" fill="var(--ch-tx2,#8793ad)" text-anchor="start">Yeşil bant ±%25 tolerans. Doğrulanan 10 hat yolcunun %20,4'ini taşıyor; saatlik arz yalnızca bu hatlarda kullanıldı.</text><text x="8.0" y="458.0" font-size="10" fill="var(--ch-tx2,#8793ad)" text-anchor="start">Metrobüs ve otobüsler bu GTFS'te hiç yok. İETT'nin ayrı GTFS'i Mart 2026 tarihli olduğu için nicel hesaba katılmadı.</text></svg><figcaption class="not">Her hat için GTFS'ten sayılan hafta içi sefer, resmî günlük ortalamaya bölündü.</figcaption></figure>
+<p>17 raylı hattın 10'i ±%25 bandında;
+bunlar yolcunun %20,4'ini taşıyor. Kalan
+7 hatta fark ciddi: T1'de GTFS gerçek seferin yarısını, M8'de iki buçuk katını
+gösteriyor. T5 ve F4 GTFS'te hiç yok.</p>
+<p>Metrobüs ve otobüs hatları bu GTFS'te bulunmuyor. İETT'nin ayrı bir GTFS'i var ve otobüsleri
+kapsıyor, ama servis takvimi Mart 2026 tarihli — talep verisinden üç yıl sonrası. 2023
+talebini 2026 tarifesiyle bölmek yanıltıcı bir sayı üretirdi; bu yüzden nicel hesaba
+katılmadı.</p>
+
+<div class="kutu dikkat"><span class="bas">Bu analizde yapılan iki hata ve nasıl yakalandıkları</span>
+İlk hesapta M7 günde 2 sefer göründü. Sebep GTFS'in frekans tabanlı tanımı: bazı hatlar tek
+tek sefer yerine &ldquo;şu saatler arasında şu sıklıkta&rdquo; biçiminde yazılıyor ve bu
+şablon kayıtların açılması gerekiyor. Açılınca M7 364 sefere çıktı.<br><br>
+İkinci hata şube hatlarında. M1'in A ve B şubeleri resmî tabloda birlikte sayılıyor, ama M2A
+ve M3A sayılmıyor. Hepsini birleştirmek M2'yi %35, M3'ü %164 şişirmişti. Her iki hatayı da
+resmî sefer sayılarıyla çapraz doğrulama yakaladı; tek kaynakla çalışılsa ikisi de fark
+edilmeden rapora girerdi.</div>
+
+<div class="kutu"><span class="bas">Şube birleştirmesinde döngüsellik var</span>
+M1 ancak şubeleri toplanınca resmî sayıyla uyuşuyor (1,03), M2 ve M3 ise şubesiz uyuşuyor
+(0,94 ve 1,10). Resmî tablonun şubeleri nasıl saydığı belgelenmiş değil, dolayısıyla burada
+&ldquo;tutan&rdquo; varyant seçilmiş oluyor. Bu kısmen döngüsel bir seçimdir. İki varyantın
+oranı da <code>cikti/arz.json</code> içinde saklandı.</div><h2 id="sefer">9 · Sefer başına yolcu</h2>
+<p>Arz ile talebin buluştuğu tek metrik: bir hattın belirli bir saatindeki ortalama biniş
+sayısının, aynı saatte planlanan sefer sayısına bölümü.</p>
+<figure><svg class="grafik" viewBox="0 0 730 292" width="100%" role="img" aria-label="M3 arz ve talep" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif"><text x="48.0" y="16.0" font-size="11" fill="var(--ch-tx,#b2bed6)" text-anchor="start" font-weight="600">M3: sefer sayısı neredeyse düz, sefer başına yolcu beş kat oynuyor</text><line x1="48" y1="218.0" x2="674" y2="218.0" stroke="var(--ch-grid,#2a2738)" stroke-width="1"/><text x="680.0" y="221.2" font-size="9" fill="var(--ch-c,#f472b6)" text-anchor="start">0</text><text x="42.0" y="221.2" font-size="9" fill="var(--ch-b,#22d3ee)" text-anchor="end">0</text><line x1="48" y1="172.5" x2="674" y2="172.5" stroke="var(--ch-grid,#2a2738)" stroke-width="1"/><text x="680.0" y="175.7" font-size="9" fill="var(--ch-c,#f472b6)" text-anchor="start">203</text><text x="42.0" y="175.7" font-size="9" fill="var(--ch-b,#22d3ee)" text-anchor="end">15</text><line x1="48" y1="127.0" x2="674" y2="127.0" stroke="var(--ch-grid,#2a2738)" stroke-width="1"/><text x="680.0" y="130.2" font-size="9" fill="var(--ch-c,#f472b6)" text-anchor="start">407</text><text x="42.0" y="130.2" font-size="9" fill="var(--ch-b,#22d3ee)" text-anchor="end">30</text><line x1="48" y1="81.5" x2="674" y2="81.5" stroke="var(--ch-grid,#2a2738)" stroke-width="1"/><text x="680.0" y="84.7" font-size="9" fill="var(--ch-c,#f472b6)" text-anchor="start">610</text><text x="42.0" y="84.7" font-size="9" fill="var(--ch-b,#22d3ee)" text-anchor="end">45</text><line x1="48" y1="36.0" x2="674" y2="36.0" stroke="var(--ch-grid,#2a2738)" stroke-width="1"/><text x="680.0" y="39.2" font-size="9" fill="var(--ch-c,#f472b6)" text-anchor="start">814</text><text x="42.0" y="39.2" font-size="9" fill="var(--ch-b,#22d3ee)" text-anchor="end">60</text><rect x="55.0" y="178.4" width="20.9" height="39.6" rx="2" fill="var(--ch-b,#22d3ee)" opacity="0.75"/><text x="65.4" y="233.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">06</text><rect x="89.7" y="148.0" width="20.9" height="70.0" rx="2" fill="var(--ch-b,#22d3ee)" opacity="0.75"/><rect x="124.5" y="160.2" width="20.9" height="57.8" rx="2" fill="var(--ch-b,#22d3ee)" opacity="0.75"/><text x="134.9" y="233.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">08</text><rect x="159.3" y="163.2" width="20.9" height="54.8" rx="2" fill="var(--ch-b,#22d3ee)" opacity="0.75"/><rect x="194.1" y="172.3" width="20.9" height="45.7" rx="2" fill="var(--ch-b,#22d3ee)" opacity="0.75"/><text x="204.5" y="233.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">10</text><rect x="228.8" y="172.3" width="20.9" height="45.7" rx="2" fill="var(--ch-b,#22d3ee)" opacity="0.75"/><rect x="263.6" y="172.3" width="20.9" height="45.7" rx="2" fill="var(--ch-b,#22d3ee)" opacity="0.75"/><text x="274.1" y="233.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">12</text><rect x="298.4" y="172.3" width="20.9" height="45.7" rx="2" fill="var(--ch-b,#22d3ee)" opacity="0.75"/><rect x="333.2" y="172.3" width="20.9" height="45.7" rx="2" fill="var(--ch-b,#22d3ee)" opacity="0.75"/><text x="343.6" y="233.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">14</text><rect x="368.0" y="172.3" width="20.9" height="45.7" rx="2" fill="var(--ch-b,#22d3ee)" opacity="0.75"/><rect x="402.7" y="172.3" width="20.9" height="45.7" rx="2" fill="var(--ch-b,#22d3ee)" opacity="0.75"/><text x="413.2" y="233.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">16</text><rect x="437.5" y="166.3" width="20.9" height="51.7" rx="2" fill="var(--ch-b,#22d3ee)" opacity="0.75"/><rect x="472.3" y="163.2" width="20.9" height="54.8" rx="2" fill="var(--ch-b,#22d3ee)" opacity="0.75"/><text x="482.7" y="233.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">18</text><rect x="507.1" y="163.2" width="20.9" height="54.8" rx="2" fill="var(--ch-b,#22d3ee)" opacity="0.75"/><rect x="541.8" y="169.3" width="20.9" height="48.7" rx="2" fill="var(--ch-b,#22d3ee)" opacity="0.75"/><text x="552.3" y="233.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">20</text><rect x="576.6" y="178.4" width="20.9" height="39.6" rx="2" fill="var(--ch-b,#22d3ee)" opacity="0.75"/><rect x="611.4" y="181.5" width="20.9" height="36.5" rx="2" fill="var(--ch-b,#22d3ee)" opacity="0.75"/><text x="621.8" y="233.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="middle">22</text><rect x="646.2" y="187.6" width="20.9" height="30.4" rx="2" fill="var(--ch-b,#22d3ee)" opacity="0.75"/><polyline points="65.4,183.6 100.2,138.9 134.9,122.1 169.7,179.5 204.5,188.0 239.3,187.9 274.1,182.5 308.8,180.6 343.6,178.2 378.4,164.5 413.2,140.0 447.9,102.9 482.7,63.8 517.5,147.3 552.3,183.4 587.1,188.2 621.8,191.7 656.6,198.8" fill="none" stroke="var(--ch-c,#f472b6)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="482.7" cy="63.8" r="4" fill="var(--ch-c,#f472b6)"/><text x="482.7" y="54.8" font-size="9.5" fill="var(--ch-c,#f472b6)" text-anchor="middle">689 yolcu/sefer</text><rect x="48.0" y="245.0" width="11.0" height="11.0" rx="2.5" fill="var(--ch-b,#22d3ee)"/><text x="64.0" y="254.0" font-size="10" fill="var(--ch-tx,#b2bed6)" text-anchor="start">Planlanan sefer (sol)</text><rect x="238.0" y="245.0" width="11.0" height="11.0" rx="2.5" fill="var(--ch-c,#f472b6)"/><text x="254.0" y="254.0" font-size="10" fill="var(--ch-tx,#b2bed6)" text-anchor="start">Sefer başına yolcu (sağ)</text><text x="48.0" y="276.0" font-size="10" fill="var(--ch-tx2,#8793ad)" text-anchor="start">Saat 08:00'de 19 sefer 429'ar yolcu taşıyor, 18:00'de 18 sefer 690'ar. Arz talebi takip etmiyor.</text></svg><figcaption class="not">M3 hattı, hafta içi. Sütunlar planlanan sefer, çizgi sefer başına yolcu.</figcaption></figure>
+<p>Grafik raporun özeti gibi. Sefer sayısı gün boyu 15 ile 23 arasında, pratikte düz. Sefer
+başına yolcu ise 134 ile 690 arasında, beş kattan fazla oynuyor. Arz talebin şeklini takip
+etmiyor.</p>
+<figure><svg class="grafik" viewBox="0 0 730 520" width="100%" role="img" aria-label="Sabah akşam karşılaştırması" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif"><text x="54.0" y="16.0" font-size="11" fill="var(--ch-tx,#b2bed6)" text-anchor="start" font-weight="600">Sefer başına yolcu: sabah zirvesi ile akşam zirvesi</text><rect x="54.0" y="36.0" width="1.6" height="11.5" rx="2" fill="var(--ch-b,#22d3ee)"/><text x="61.6" y="45.0" font-size="8.5" fill="var(--ch-b,#22d3ee)" text-anchor="start">4</text><rect x="54.0" y="49.0" width="6.6" height="11.5" rx="2" fill="var(--ch-c,#f472b6)"/><text x="66.6" y="58.0" font-size="8.5" fill="var(--ch-c,#f472b6)" text-anchor="start">17</text><text x="47.0" y="51.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">TF2</text><text x="627.0" y="51.0" font-size="9.5" fill="var(--ch-c,#f472b6)" text-anchor="end">%+314,1</text><text x="711.0" y="51.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="end">24 → 36</text><rect x="54.0" y="78.0" width="7.5" height="11.5" rx="2" fill="var(--ch-b,#22d3ee)"/><text x="67.5" y="87.0" font-size="8.5" fill="var(--ch-b,#22d3ee)" text-anchor="start">20</text><rect x="54.0" y="91.0" width="18.0" height="11.5" rx="2" fill="var(--ch-c,#f472b6)"/><text x="78.0" y="100.0" font-size="8.5" fill="var(--ch-c,#f472b6)" text-anchor="start">48</text><text x="47.0" y="93.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">F1</text><text x="627.0" y="93.0" font-size="9.5" fill="var(--ch-c,#f472b6)" text-anchor="end">%+138,2</text><text x="711.0" y="93.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="end">72 → 72</text><rect x="54.0" y="120.0" width="33.6" height="11.5" rx="2" fill="var(--ch-b,#22d3ee)"/><text x="93.6" y="129.0" font-size="8.5" fill="var(--ch-b,#22d3ee)" text-anchor="start">89</text><rect x="54.0" y="133.0" width="55.9" height="11.5" rx="2" fill="var(--ch-c,#f472b6)"/><text x="115.9" y="142.0" font-size="8.5" fill="var(--ch-c,#f472b6)" text-anchor="start">147</text><text x="47.0" y="135.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">M6</text><text x="627.0" y="135.0" font-size="9.5" fill="var(--ch-c,#f472b6)" text-anchor="end">%+66,3</text><text x="711.0" y="135.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="end">40 → 40</text><rect x="54.0" y="162.0" width="120.7" height="11.5" rx="2" fill="var(--ch-b,#22d3ee)"/><text x="180.7" y="171.0" font-size="8.5" fill="var(--ch-b,#22d3ee)" text-anchor="start">318</text><rect x="54.0" y="175.0" width="192.3" height="11.5" rx="2" fill="var(--ch-c,#f472b6)"/><text x="252.3" y="184.0" font-size="8.5" fill="var(--ch-c,#f472b6)" text-anchor="start">507</text><text x="47.0" y="177.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">M3</text><text x="627.0" y="177.0" font-size="9.5" fill="var(--ch-c,#f472b6)" text-anchor="end">%+59,3</text><text x="711.0" y="177.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="end">60 → 53</text><rect x="54.0" y="204.0" width="291.6" height="11.5" rx="2" fill="var(--ch-b,#22d3ee)"/><text x="351.6" y="213.0" font-size="8.5" fill="var(--ch-b,#22d3ee)" text-anchor="start">769</text><rect x="54.0" y="217.0" width="426.9" height="11.5" rx="2" fill="var(--ch-c,#f472b6)"/><text x="486.9" y="226.0" font-size="8.5" fill="var(--ch-c,#f472b6)" text-anchor="start">1 125</text><text x="47.0" y="219.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">M2</text><text x="627.0" y="219.0" font-size="9.5" fill="var(--ch-c,#f472b6)" text-anchor="end">%+46,4</text><text x="711.0" y="219.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="end">127 → 124</text><rect x="54.0" y="246.0" width="238.9" height="11.5" rx="2" fill="var(--ch-b,#22d3ee)"/><text x="298.9" y="255.0" font-size="8.5" fill="var(--ch-b,#22d3ee)" text-anchor="start">630</text><rect x="54.0" y="259.0" width="301.4" height="11.5" rx="2" fill="var(--ch-c,#f472b6)"/><text x="361.4" y="268.0" font-size="8.5" fill="var(--ch-c,#f472b6)" text-anchor="start">794</text><text x="47.0" y="261.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">M1</text><text x="627.0" y="261.0" font-size="9.5" fill="var(--ch-c,#f472b6)" text-anchor="end">%+26,2</text><text x="711.0" y="261.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="end">125 → 120</text><rect x="54.0" y="288.0" width="340.3" height="11.5" rx="2" fill="var(--ch-b,#22d3ee)"/><text x="400.3" y="297.0" font-size="8.5" fill="var(--ch-b,#22d3ee)" text-anchor="start">897</text><rect x="54.0" y="301.0" width="384.8" height="11.5" rx="2" fill="var(--ch-c,#f472b6)"/><text x="444.8" y="310.0" font-size="8.5" fill="var(--ch-c,#f472b6)" text-anchor="start">1 014</text><text x="47.0" y="303.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">M4</text><text x="627.0" y="303.0" font-size="9.5" fill="var(--ch-c,#f472b6)" text-anchor="end">%+13,1</text><text x="711.0" y="303.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="end">77 → 78</text><rect x="54.0" y="330.0" width="222.6" height="11.5" rx="2" fill="var(--ch-b,#22d3ee)"/><text x="282.6" y="339.0" font-size="8.5" fill="var(--ch-b,#22d3ee)" text-anchor="start">587</text><rect x="54.0" y="343.0" width="239.5" height="11.5" rx="2" fill="var(--ch-c,#f472b6)"/><text x="299.5" y="352.0" font-size="8.5" fill="var(--ch-c,#f472b6)" text-anchor="start">631</text><text x="47.0" y="345.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">T4</text><text x="627.0" y="345.0" font-size="9.5" fill="var(--ch-c,#f472b6)" text-anchor="end">%+7,6</text><text x="711.0" y="345.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="end">75 → 85</text><rect x="54.0" y="372.0" width="16.5" height="11.5" rx="2" fill="var(--ch-b,#22d3ee)"/><text x="76.5" y="381.0" font-size="8.5" fill="var(--ch-b,#22d3ee)" text-anchor="start">44</text><rect x="54.0" y="385.0" width="16.7" height="11.5" rx="2" fill="var(--ch-c,#f472b6)"/><text x="76.7" y="394.0" font-size="8.5" fill="var(--ch-c,#f472b6)" text-anchor="start">44</text><text x="47.0" y="387.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">T3</text><text x="627.0" y="387.0" font-size="9.5" fill="var(--ch-c,#f472b6)" text-anchor="end">%+0,7</text><text x="711.0" y="387.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="end">17 → 18</text><rect x="54.0" y="414.0" width="74.4" height="11.5" rx="2" fill="var(--ch-b,#22d3ee)"/><text x="134.4" y="423.0" font-size="8.5" fill="var(--ch-b,#22d3ee)" text-anchor="start">196</text><rect x="54.0" y="427.0" width="45.1" height="11.5" rx="2" fill="var(--ch-c,#f472b6)"/><text x="105.1" y="436.0" font-size="8.5" fill="var(--ch-c,#f472b6)" text-anchor="start">119</text><text x="47.0" y="429.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">M9</text><text x="627.0" y="429.0" font-size="9.5" fill="var(--ch-g,#34d399)" text-anchor="end">%-39,4</text><text x="711.0" y="429.0" font-size="9" fill="var(--ch-tx2,#8793ad)" text-anchor="end">36 → 36</text><text x="627.0" y="28.0" font-size="8.5" fill="var(--ch-tx2,#8793ad)" text-anchor="end">akşam / sabah</text><text x="711.0" y="28.0" font-size="8.5" fill="var(--ch-tx2,#8793ad)" text-anchor="end">sefer sayısı</text><rect x="54.0" y="457.0" width="11.0" height="11.0" rx="2.5" fill="var(--ch-b,#22d3ee)"/><text x="70.0" y="466.0" font-size="10" fill="var(--ch-tx,#b2bed6)" text-anchor="start">Sabah 07–09</text><rect x="174.0" y="457.0" width="11.0" height="11.0" rx="2.5" fill="var(--ch-c,#f472b6)"/><text x="190.0" y="466.0" font-size="10" fill="var(--ch-tx,#b2bed6)" text-anchor="start">Akşam 17–19</text><text x="8.0" y="488.0" font-size="10" fill="var(--ch-tx2,#8793ad)" text-anchor="start">9 hatta akşam yükü sabahtan ağır, ama sefer sayıları neredeyse eşit. M3'te akşam seferi sabahtan az.</text><text x="8.0" y="504.0" font-size="10" fill="var(--ch-tx2,#8793ad)" text-anchor="start">Pay biniş sayısıdır, araç içi doluluk değil. Araç kapasitesi açık veride olmadığı için hatlar birbiriyle değil, kendi içinde karşılaştırıldı.</text></svg><figcaption class="not">Doğrulanmış 10 hat, hafta içi. Sağda sabah ve akşam sefer sayıları.</figcaption></figure>
+<div class="kutu"><span class="bas">Neden hat düzeyindeki fark sistem toplamından büyük</span>
+Sistem genelinde akşam zirvesi sabahtan %5,1 yüksek, ama tek tek hatlarda sefer
+başına fark %13 ile %66 arasında. İki sebebi var. Birincisi, buradaki ölçü sefere bölünüyor;
+akşam sefer sayısı sabahtan az olan hatlarda bölme farkı büyütüyor. İkincisi, bu 10 hat
+sistemin tamamı değil: 9 tanesi akşam ağırlıklı, ama sabah ağırlıklı hatlar
+(M9, metrobüs 34A) sistem toplamında bunu dengeliyor.</div>
+<p>9 hatta akşam yükü sabahtan ağır. Sefer sayılarına bakıldığında tarifenin iki zirveyi
+simetrik kabul ettiği görülüyor. M3'te durum daha belirgin: akşam sefer sayısı sabahtan
+<em>az</em>, sefer başına yolcu %59 fazla.</p>
+<div class="kutu uyari"><span class="bas">Bu bir doluluk ölçüsü değil</span>
+Pay biniş sayısıdır. Bir yolcu bindiği yerde sayılır, indiği yerde sayılmaz; yol boyunca
+araçta kaç kişi olduğu bilinmiyor. Araç kapasiteleri (tren boyu, vagon sayısı) da açık veride
+yok. Bu yüzden hatlar birbiriyle karşılaştırılmadı; her hat yalnızca kendi saatleriyle
+karşılaştırıldı. Sabah ile akşam karşılaştırması bu kurala uyuyor, çünkü aynı hatta aynı
+araçlar çalışıyor.</div><h2 id="oneri">10 · Sefer sıklığı önerisi</h2>
+<figure><svg class="grafik" viewBox="0 0 730 354" width="100%" role="img" aria-label="Sefer önerisi" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif"><text x="14.0" y="16.0" font-size="11" fill="var(--ch-tx,#b2bed6)" text-anchor="start" font-weight="600">Akşam zirvesini sabahla aynı yüke indirmek için gereken sefer</text><rect x="54.0" y="36.0" width="93.7" height="20.0" rx="2.5" fill="var(--ch-b,#22d3ee)"/><rect x="147.7" y="36.0" width="292.2" height="20.0" rx="2.5" fill="var(--ch-c,#f472b6)"/><text x="47.0" y="50.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">TF2</text><text x="447.9" y="50.0" font-size="9" fill="var(--ch-c,#f472b6)" text-anchor="start">36 + 112  (%312)</text><rect x="54.0" y="68.0" width="187.4" height="20.0" rx="2.5" fill="var(--ch-b,#22d3ee)"/><rect x="241.4" y="68.0" width="259.9" height="20.0" rx="2.5" fill="var(--ch-c,#f472b6)"/><text x="47.0" y="82.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">F1</text><text x="509.3" y="82.0" font-size="9" fill="var(--ch-c,#f472b6)" text-anchor="start">72 + 100  (%139)</text><rect x="54.0" y="100.0" width="322.7" height="20.0" rx="2.5" fill="var(--ch-b,#22d3ee)"/><rect x="376.7" y="100.0" width="149.7" height="20.0" rx="2.5" fill="var(--ch-c,#f472b6)"/><text x="47.0" y="114.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">M2</text><text x="534.4" y="114.0" font-size="9" fill="var(--ch-c,#f472b6)" text-anchor="start">124 + 58  (%46)</text><rect x="54.0" y="132.0" width="137.9" height="20.0" rx="2.5" fill="var(--ch-b,#22d3ee)"/><rect x="191.9" y="132.0" width="81.8" height="20.0" rx="2.5" fill="var(--ch-c,#f472b6)"/><text x="47.0" y="146.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">M3</text><text x="281.7" y="146.0" font-size="9" fill="var(--ch-c,#f472b6)" text-anchor="start">53 + 31  (%59)</text><rect x="54.0" y="164.0" width="312.3" height="20.0" rx="2.5" fill="var(--ch-b,#22d3ee)"/><rect x="366.3" y="164.0" width="81.7" height="20.0" rx="2.5" fill="var(--ch-c,#f472b6)"/><text x="47.0" y="178.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">M1</text><text x="456.0" y="178.0" font-size="9" fill="var(--ch-c,#f472b6)" text-anchor="start">120 + 31  (%26)</text><rect x="54.0" y="196.0" width="104.1" height="20.0" rx="2.5" fill="var(--ch-b,#22d3ee)"/><rect x="158.1" y="196.0" width="69.1" height="20.0" rx="2.5" fill="var(--ch-c,#f472b6)"/><text x="47.0" y="210.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">M6</text><text x="235.2" y="210.0" font-size="9" fill="var(--ch-c,#f472b6)" text-anchor="start">40 + 27  (%66)</text><rect x="54.0" y="228.0" width="203.0" height="20.0" rx="2.5" fill="var(--ch-b,#22d3ee)"/><rect x="257.0" y="228.0" width="26.6" height="20.0" rx="2.5" fill="var(--ch-c,#f472b6)"/><text x="47.0" y="242.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">M4</text><text x="291.6" y="242.0" font-size="9" fill="var(--ch-c,#f472b6)" text-anchor="start">78 + 10  (%13)</text><rect x="54.0" y="260.0" width="221.2" height="20.0" rx="2.5" fill="var(--ch-b,#22d3ee)"/><rect x="275.2" y="260.0" width="16.8" height="20.0" rx="2.5" fill="var(--ch-c,#f472b6)"/><text x="47.0" y="274.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">T4</text><text x="300.0" y="274.0" font-size="9" fill="var(--ch-c,#f472b6)" text-anchor="start">85 + 6  (%8)</text><rect x="14.0" y="291.0" width="11.0" height="11.0" rx="2.5" fill="var(--ch-b,#22d3ee)"/><text x="30.0" y="300.0" font-size="10" fill="var(--ch-tx,#b2bed6)" text-anchor="start">Mevcut 17–19 seferi</text><rect x="184.0" y="291.0" width="11.0" height="11.0" rx="2.5" fill="var(--ch-c,#f472b6)"/><text x="200.0" y="300.0" font-size="10" fill="var(--ch-tx,#b2bed6)" text-anchor="start">Gereken ek sefer</text><text x="14.0" y="322.0" font-size="10" fill="var(--ch-tx2,#8793ad)" text-anchor="start">Küçük hatlar (TF2, F1) yüzde olarak büyük görünür; metro ve tramvay hatlarıyla sınırlandığında ek sefer ihtiyacı 164 / 500 = %32,7.</text><text x="14.0" y="338.0" font-size="10" fill="var(--ch-tx2,#8793ad)" text-anchor="start">"Sabahla aynı yük" normatif bir hedeftir; gerçek planlama araç kapasitesi ve konfor standardıyla yapılır.</text></svg><figcaption class="not">Akşam zirvesindeki sefer başına yükü sabah zirvesi düzeyine indirmek için gereken ek sefer.</figcaption></figure>
+<div class="tablo"><table class=""><thead><tr><th>Hat</th><th>Mevcut 17–19 seferi</th><th>Gereken ek</th><th>Değişim</th></tr></thead><tbody><tr><td>TF2</td><td>36</td><td>+112</td><td>%+312</td></tr><tr><td>F1</td><td>72</td><td>+100</td><td>%+139</td></tr><tr><td>M6</td><td>40</td><td>+27</td><td>%+66</td></tr><tr><td>M3</td><td>53</td><td>+31</td><td>%+59</td></tr><tr><td>M2</td><td>124</td><td>+58</td><td>%+46</td></tr><tr><td>M1</td><td>120</td><td>+31</td><td>%+26</td></tr><tr><td>M4</td><td>78</td><td>+10</td><td>%+13</td></tr><tr><td>T4</td><td>85</td><td>+6</td><td>%+8</td></tr></tbody></table></div>
+<p>Metro ve tramvay hatlarıyla sınırlandığında ek sefer ihtiyacı
+<strong>%32,7</strong>. TF2 ve F1 küçük hatlar olduğu için yüzdeleri büyük
+görünüyor; tek bir toplam rakam vermek yanıltıcı olurdu, bu yüzden ayrı gösterildi.</p>
+<p>Öncelik sırası sefer sayısıyla ek ihtiyacın çarpımına göre: <strong>M2</strong> (+58 sefer),
+<strong>M3</strong> (+31), <strong>M1</strong> (+31), <strong>M6</strong> (+27). M3 listenin
+başında olmasa da en acil olanı, çünkü tek hat orada arz talebin ters yönünde hareket
+ediyor.</p>
+<div class="kutu"><span class="bas">Hedef normatif bir seçim</span>
+&ldquo;Akşam yükünü sabah düzeyine indirmek&rdquo; bir karar, veriden çıkan bir zorunluluk
+değil. Sabah zirvesinin kendisi de rahat olmayabilir; o durumda bu hesap yetersiz kalır.
+Gerçek planlama araç kapasitesi, konfor standardı, araç ve personel kısıtı ile yapılır.
+Buradaki rakam &ldquo;şu kadar sefer ekleyin&rdquo; değil, &ldquo;iki zirve arasındaki
+dengesizlik şu büyüklükte&rdquo; olarak okunmalı.</div><h2 id="model">11 · Talep tahmin modeli</h2>
+<p>Hedef: hat × gün × saat düzeyinde biniş sayısı. Eğitim 1 Mart – 30 Nisan
+(61 gün), test 1 – 31 Mayıs (31 gün). Rastgele ayrım değil,
+takvime göre ayrım; amaç geleceği tahmin etmek.</p>
+<p>Modelin gördüğü her değişken tahmin anında gerçekten bilinebilir: saat ve gün takvimden,
+tatil ve Ramazan yıl başından, seçim tarihi haftalar öncesinden, hava ise 1–3 günlük
+tahminden. Gecikmeli değişken <em>yok</em>: ay boyu tahmin yapılırken dünün gerçekleşen
+değeri elde olmaz.</p>
+
+<figure><svg class="grafik" viewBox="0 0 730 234" width="100%" role="img" aria-label="Model karşılaştırması" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif"><text x="14.0" y="16.0" font-size="11" fill="var(--ch-tx,#b2bed6)" text-anchor="start" font-weight="600">Mayıs ayı tahmin hatası (WAPE, düşük iyi)</text><rect x="210.0" y="34.0" width="373.9" height="26.0" rx="3" fill="#4b5878"/><text x="202.0" y="51.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">Geçen hafta aynı saat</text><text x="591.9" y="51.0" font-size="10" fill="#4b5878" text-anchor="start" font-weight="600">%14,10</text><rect x="210.0" y="74.0" width="351.1" height="26.0" rx="3" fill="#4b5878"/><text x="202.0" y="91.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">Hat × gün × saat ortalaması</text><text x="569.1" y="91.0" font-size="10" fill="#4b5878" text-anchor="start" font-weight="600">%13,24</text><rect x="210.0" y="114.0" width="341.8" height="26.0" rx="3" fill="var(--ch-w,#fbbf24)"/><text x="202.0" y="131.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">Model + hava değişkenleri</text><text x="559.8" y="131.0" font-size="10" fill="var(--ch-w,#fbbf24)" text-anchor="start" font-weight="600">%12,89</text><rect x="210.0" y="154.0" width="315.3" height="26.0" rx="3" fill="var(--ch-a,#8b5cf6)"/><text x="202.0" y="171.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">Model (seçilen, havasız)</text><text x="533.3" y="171.0" font-size="10" fill="var(--ch-a,#8b5cf6)" text-anchor="start" font-weight="600">%11,89</text><text x="14.0" y="202.0" font-size="10" fill="var(--ch-tx2,#8793ad)" text-anchor="start">Seçilen model tabanı %10,2 geçiyor. Hava değişkenlerini eklemek hatayı %8,4 ARTIRDI, bu yüzden modelden çıkarıldı.</text><text x="14.0" y="218.0" font-size="10" fill="var(--ch-tx2,#8793ad)" text-anchor="start">Eğitim 1 Mart – 30 Nisan (61 gün), test 1 – 31 Mayıs (31 gün). Gecikmeli değişken yok.</text></svg><figcaption class="not">Mayıs ayı için ağırlıklı mutlak yüzde hata (WAPE).</figcaption></figure>
+
+<div class="kutu uyari"><span class="bas">Hava verisi modeli bozdu</span>
+Sıcaklık, yağış ve rüzgârı eklemek test hatasını
+%8,4 <strong>artırdı</strong>.
+Yağışlı saatlerde bile havasız model daha iyi: %9,64'e
+karşı %11,08. Bu tutarlı bir sonuç: yağışın zirve
+saatlerdeki etkisi zaten sıfıra yakındı. Model iki aylık eğitim verisinde bu zayıf ilişkiyi
+gerçek bir örüntü sanıp öğrendi, Mayıs'ta işe yaramadı. Seçilen model hava değişkenleri
+olmayan modeldir; diğeri de raporda bırakıldı.</div>
+
+<figure><svg class="grafik" viewBox="0 0 730 362" width="100%" role="img" aria-label="Kesitlere göre hata" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif"><text x="14.0" y="16.0" font-size="11" fill="var(--ch-tx,#b2bed6)" text-anchor="start" font-weight="600">Modelin kazandığı ve kaybettiği yerler</text><rect x="170.0" y="36.0" width="55.6" height="10.5" rx="2" fill="var(--ch-a,#8b5cf6)"/><text x="231.6" y="44.0" font-size="8.5" fill="var(--ch-a,#8b5cf6)" text-anchor="start">%8,8</text><rect x="170.0" y="48.0" width="69.5" height="10.5" rx="2" fill="#4b5878"/><text x="245.5" y="56.0" font-size="8.5" fill="#4b5878" text-anchor="start">%11,0</text><text x="162.0" y="49.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">Olağan çalışma günü</text><text x="686.0" y="49.0" font-size="9" fill="var(--ch-g,#34d399)" text-anchor="start">model iyi</text><rect x="170.0" y="80.0" width="63.8" height="10.5" rx="2" fill="var(--ch-a,#8b5cf6)"/><text x="239.8" y="88.0" font-size="8.5" fill="var(--ch-a,#8b5cf6)" text-anchor="start">%10,1</text><rect x="170.0" y="92.0" width="84.6" height="10.5" rx="2" fill="#4b5878"/><text x="260.6" y="100.0" font-size="8.5" fill="#4b5878" text-anchor="start">%13,4</text><text x="162.0" y="93.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">Zirve saatler</text><text x="686.0" y="93.0" font-size="9" fill="var(--ch-g,#34d399)" text-anchor="start">model iyi</text><rect x="170.0" y="124.0" width="61.1" height="10.5" rx="2" fill="var(--ch-a,#8b5cf6)"/><text x="237.1" y="132.0" font-size="8.5" fill="var(--ch-a,#8b5cf6)" text-anchor="start">%9,6</text><rect x="170.0" y="136.0" width="65.8" height="10.5" rx="2" fill="#4b5878"/><text x="241.8" y="144.0" font-size="8.5" fill="#4b5878" text-anchor="start">%10,4</text><text x="162.0" y="137.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">Yağışlı saat</text><text x="686.0" y="137.0" font-size="9" fill="var(--ch-g,#34d399)" text-anchor="start">model iyi</text><rect x="170.0" y="168.0" width="75.4" height="10.5" rx="2" fill="var(--ch-a,#8b5cf6)"/><text x="251.4" y="176.0" font-size="8.5" fill="var(--ch-a,#8b5cf6)" text-anchor="start">%11,9</text><rect x="170.0" y="180.0" width="83.9" height="10.5" rx="2" fill="#4b5878"/><text x="259.9" y="188.0" font-size="8.5" fill="#4b5878" text-anchor="start">%13,2</text><text x="162.0" y="181.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">Tüm test ayı</text><text x="686.0" y="181.0" font-size="9" fill="var(--ch-g,#34d399)" text-anchor="start">model iyi</text><rect x="170.0" y="212.0" width="146.4" height="10.5" rx="2" fill="var(--ch-a,#8b5cf6)"/><text x="322.4" y="220.0" font-size="8.5" fill="var(--ch-a,#8b5cf6)" text-anchor="start">%23,1</text><rect x="170.0" y="224.0" width="188.5" height="10.5" rx="2" fill="#4b5878"/><text x="364.5" y="232.0" font-size="8.5" fill="#4b5878" text-anchor="start">%29,7</text><text x="162.0" y="225.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">Resmî tatil</text><text x="686.0" y="225.0" font-size="9" fill="var(--ch-g,#34d399)" text-anchor="start">model iyi</text><rect x="170.0" y="256.0" width="416.7" height="10.5" rx="2" fill="var(--ch-a,#8b5cf6)"/><text x="592.7" y="264.0" font-size="8.5" fill="var(--ch-a,#8b5cf6)" text-anchor="start">%65,7</text><rect x="170.0" y="268.0" width="325.6" height="10.5" rx="2" fill="#4b5878"/><text x="501.6" y="276.0" font-size="8.5" fill="#4b5878" text-anchor="start">%51,3</text><text x="162.0" y="269.0" font-size="9.5" fill="var(--ch-tx,#b2bed6)" text-anchor="end">Seçim günü</text><text x="686.0" y="269.0" font-size="9" fill="var(--ch-c,#f472b6)" text-anchor="start">model KÖTÜ</text><rect x="14.0" y="299.0" width="11.0" height="11.0" rx="2.5" fill="var(--ch-a,#8b5cf6)"/><text x="30.0" y="308.0" font-size="10" fill="var(--ch-tx,#b2bed6)" text-anchor="start">Model</text><rect x="104.0" y="299.0" width="11.0" height="11.0" rx="2.5" fill="#4b5878"/><text x="120.0" y="308.0" font-size="10" fill="var(--ch-tx,#b2bed6)" text-anchor="start">Taban</text><text x="14.0" y="330.0" font-size="10" fill="var(--ch-tx2,#8793ad)" text-anchor="start">Seçim günlerinde model tabandan belirgin kötü. Eğitim döneminde hiç seçim yok; model bu değişkeni bir kez bile 1 olarak görmedi.</text><text x="14.0" y="346.0" font-size="10" fill="var(--ch-c,#f472b6)" text-anchor="start">Örneği olmayan değişken modele yardım etmez, zarar verir.</text></svg><figcaption class="not">Kesitlere göre hata. Model = havasız model.</figcaption></figure>
+<p>Kazanç zirve saatlerde en yüksek — sefer planlaması açısından tam istenen yer. Ama seçim
+günlerinde model tabandan belirgin kötü:
+%65,7'e karşı %51,3.</p>
+<div class="kutu dikkat"><span class="bas">Örneği olmayan değişken zarar verir</span>
+Eğitim döneminde (1 Mart – 30 Nisan) hiç seçim günü yok. Model <code>secim</code>
+değişkenini bir kez bile 1 olarak görmedi; test setindeki iki seçim gününde bu değişken ona
+yardım edemedi, ağacın yanlış dalına yönlendirdi. Basit ortalama tabanı bu durumda daha
+dayanıklı çıktı. Ders şu: bir değişkeni modele koymak, modelin onu kullanmayı öğrendiği
+anlamına gelmiyor.</div>
+
+<div class="tablo"><table class=""><thead><tr><th>Hat</th><th>Test ayı yolcu</th><th>Model</th><th>Taban</th></tr></thead><tbody><tr><td>34</td><td>19,7 M</td><td>%8,01</td><td>%11,30</td></tr><tr><td>MARMARAY</td><td>17,8 M</td><td>%12,25</td><td>%13,51</td></tr><tr><td>M2</td><td>13,3 M</td><td>%10,30</td><td>%11,95</td></tr><tr><td>T1</td><td>11,1 M</td><td>%10,49</td><td>%11,36</td></tr><tr><td>M1</td><td>10,9 M</td><td>%11,33</td><td>%12,25</td></tr><tr><td>M4</td><td>8,5 M</td><td>%8,83</td><td>%11,62</td></tr><tr><td>M5</td><td>8,0 M</td><td>%9,93</td><td>%12,65</td></tr><tr><td>M7</td><td>6,0 M</td><td>%8,79</td><td>%11,99</td></tr><tr><td>T4</td><td>5,6 M</td><td>%9,34</td><td>%11,95</td></tr><tr><td>34A</td><td>4,1 M</td><td>%9,84</td><td>%12,32</td></tr></tbody></table></div>
+<p>Kazanç büyük hatlarda yoğunlaşıyor; tahminin işe yarayacağı yer orası. Toplamda model
+tabanı %10,2 geçiyor. Mütevazı bir rakam ve
+öyle sunuluyor: saat, gün ve takvim talebin büyük kısmını zaten açıklıyor; makine öğrenmesi
+geri kalan dilimi iyileştiriyor.</p><h2 id="sinir">12 · Ölçülemeyenler ve sınırlamalar</h2>
+<ul>
+<li><strong>Araç içi doluluk ölçülemedi.</strong> Veri binişi sayıyor, inişi saymıyor. Hangi
+durakta kaç kişinin indiği bilinmediği için hat boyunca doluluk profili çıkarılamıyor.</li>
+<li><strong>Araç kapasitesi yok.</strong> Tren boyu, vagon sayısı, otobüs tipi açık veride
+bulunmuyor. Bu yüzden hatlar birbiriyle karşılaştırılmadı.</li>
+<li><strong>Otobüs ve metrobüs için sefer önerisi yapılamadı.</strong> Dönemle uyumlu tarife
+verisi yok. Metrobüs 34 tek başına 56,4 milyon yolcuyla en
+büyük hat; önerinin dışında kalması bu raporun en büyük boşluğu.</li>
+<li><strong>Tekil etkinlikler kapsanmadı.</strong> Konser, maç ve miting tarihleri için
+güvenilir, makine okunabilir bir açık kaynak bulunamadı. Model bu günleri olağan gün sanıyor.</li>
+<li><strong>Seçim etkisi genellenemez.</strong> Pencerede iki seçim günü var. Yön açık,
+büyüklük tek bir seçime dayanıyor.</li>
+<li><strong>Üç ay mevsimsellik için kısa.</strong> Yaz ve kış dönemleri yok; okul takviminin
+tam etkisi, tatil sezonu ve kış koşulları ölçülemedi.</li>
+<li><strong>Nedensellik iddiası yok.</strong> Tüm sayılar koşullu ortalama farkıdır.</li>
+<li><strong>Parasal hesap yok.</strong> Veride bilet geliri ve işletme maliyeti bulunmuyor;
+ek seferlerin maliyeti hesaplanmadı.</li>
+</ul>
+
+<h3>Veri yayımcısına öneri</h3>
+<p>Bu raporun arz tarafındaki boşluğu üç yayınla kapanır: GTFS'in <em>tüm</em> hatları
+kapsaması (otobüs ve metrobüs dahil), geçmiş tarihli GTFS anlık görüntülerinin arşivlenmesi,
+ve hat bazlı araç kapasitesi bilgisi. Üçü de tarife sistemlerinde zaten mevcut; yayımlanması
+yeni veri toplamayı gerektirmiyor.</p><h2 id="kaynakca">13 · Kaynaklar ve yöntem</h2>
+<ul>
+<li>İBB Açık Veri Portalı — Saatlik Toplu Ulaşım Verisi (İBB Açık Veri Lisansı)</li>
+<li>İBB Açık Veri Portalı — Public Transport GTFS Data</li>
+<li>İBB Açık Veri Portalı — Raylı Sistemler Günlük/Aylık/Yıllık Hat Bazlı Sefer Sayıları</li>
+<li>Open-Meteo Historical Weather API (ERA5), CC BY 4.0</li>
+</ul>
+<p><strong>Yöntem:</strong> Python, pandas, numpy, scikit-learn. Panel hat × gün × saat
+düzeyinde kuruldu. Tahmin modeli <code>HistGradientBoostingRegressor</code>, 400 iterasyon,
+öğrenme hızı 0,08, hat kategorik değişken olarak. Hata ölçüsü WAPE; gece saatlerinde yolcu
+tek haneye indiği ve MAPE orada patladığı için MAPE kullanılmadı.</p>
+<p><strong>Veri gizliliği:</strong> Kaynak veri zaten toplulaştırılmış yayımlanıyor, kişi
+bazlı kayıt içermiyor. Ham dosyalar bu raporda yeniden yayımlanmamıştır; yalnızca
+toplulaştırılmış sonuçlar yer alır.</p>
+<p>Grafikler elle yazılmış SVG'dir; rapor çevrimdışı çalışır, hiçbir dış kaynağa bağlanmaz.</p></main><footer class="ayrac"><div class="sar">
+<p>Veri dönemi 01.03.2023 – 31.05.2023 · 47 175 598 kayıt ·
+596,3 milyon yolcu · 901 hat</p>
+</div></footer>
+</body></html>

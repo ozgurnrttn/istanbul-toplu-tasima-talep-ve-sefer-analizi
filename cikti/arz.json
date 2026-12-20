@@ -1,0 +1,175 @@
+{
+  "gtfs_gecerlilik_gunu": 20230501,
+  "tolerans": 0.25,
+  "dogrulama": [
+    {
+      "hat": "M1",
+      "resmi_gunluk": 657.9,
+      "gtfs_hafta_ici": 676,
+      "oran": 1.028,
+      "durum": "dogrulandi"
+    },
+    {
+      "hat": "M2",
+      "resmi_gunluk": 620.4,
+      "gtfs_hafta_ici": 585,
+      "oran": 0.943,
+      "durum": "dogrulandi",
+      "sube_varyanti": {
+        "hatlar": [
+          "M2",
+          "M2A"
+        ],
+        "gtfs_hafta_ici": 840,
+        "oran": 1.354
+      }
+    },
+    {
+      "hat": "M3",
+      "resmi_gunluk": 256.6,
+      "gtfs_hafta_ici": 282,
+      "oran": 1.099,
+      "durum": "dogrulandi",
+      "sube_varyanti": {
+        "hatlar": [
+          "M3",
+          "M3A"
+        ],
+        "gtfs_hafta_ici": 678,
+        "oran": 2.643
+      }
+    },
+    {
+      "hat": "M4",
+      "resmi_gunluk": 372.6,
+      "gtfs_hafta_ici": 395,
+      "oran": 1.06,
+      "durum": "dogrulandi"
+    },
+    {
+      "hat": "M5",
+      "resmi_gunluk": 365.2,
+      "gtfs_hafta_ici": 272,
+      "oran": 0.745,
+      "durum": "sapma"
+    },
+    {
+      "hat": "M6",
+      "resmi_gunluk": 248.7,
+      "gtfs_hafta_ici": 262,
+      "oran": 1.054,
+      "durum": "dogrulandi"
+    },
+    {
+      "hat": "M7",
+      "resmi_gunluk": 543.9,
+      "gtfs_hafta_ici": 364,
+      "oran": 0.669,
+      "durum": "sapma"
+    },
+    {
+      "hat": "M8",
+      "resmi_gunluk": 207.7,
+      "gtfs_hafta_ici": 540,
+      "oran": 2.6,
+      "durum": "sapma"
+    },
+    {
+      "hat": "M9",
+      "resmi_gunluk": 232.5,
+      "gtfs_hafta_ici": 216,
+      "oran": 0.929,
+      "durum": "dogrulandi"
+    },
+    {
+      "hat": "T1",
+      "resmi_gunluk": 736.2,
+      "gtfs_hafta_ici": 381,
+      "oran": 0.518,
+      "durum": "sapma"
+    },
+    {
+      "hat": "T4",
+      "resmi_gunluk": 399.4,
+      "gtfs_hafta_ici": 397,
+      "oran": 0.994,
+      "durum": "dogrulandi"
+    },
+    {
+      "hat": "T5",
+      "resmi_gunluk": 246.0,
+      "gtfs_hafta_ici": 0,
+      "oran": 0.0,
+      "durum": "gtfs_bos"
+    },
+    {
+      "hat": "F1",
+      "resmi_gunluk": 326.4,
+      "gtfs_hafta_ici": 388,
+      "oran": 1.189,
+      "durum": "dogrulandi"
+    },
+    {
+      "hat": "F4",
+      "resmi_gunluk": 272.2,
+      "gtfs_hafta_ici": 0,
+      "oran": 0.0,
+      "durum": "gtfs_bos"
+    },
+    {
+      "hat": "T3",
+      "resmi_gunluk": 72.9,
+      "gtfs_hafta_ici": 83,
+      "oran": 1.138,
+      "durum": "dogrulandi"
+    },
+    {
+      "hat": "TF1",
+      "resmi_gunluk": 105.5,
+      "gtfs_hafta_ici": 132,
+      "oran": 1.251,
+      "durum": "sapma"
+    },
+    {
+      "hat": "TF2",
+      "resmi_gunluk": 206.9,
+      "gtfs_hafta_ici": 180,
+      "oran": 0.87,
+      "durum": "dogrulandi"
+    }
+  ],
+  "saatlik_kullanilabilir_hat": [
+    "M1",
+    "M2",
+    "M3",
+    "M4",
+    "M6",
+    "M9",
+    "T4",
+    "F1",
+    "T3",
+    "TF2"
+  ],
+  "saatlik_kullanilabilir_yolcu_payi": 0.2045,
+  "resmi_gunluk_kapsanan_hat": [
+    "M1",
+    "M2",
+    "M3",
+    "M4",
+    "M5",
+    "M6",
+    "M7",
+    "M8",
+    "M9",
+    "T1",
+    "T4",
+    "T5",
+    "F1",
+    "F4",
+    "T3",
+    "TF1",
+    "TF2"
+  ],
+  "resmi_gunluk_kapsanan_yolcu_payi": 0.3354,
+  "not": "Metrobüs ve otobüs hatları bu GTFS'te yok; İETT GTFS'i Mart 2026 tarihli olduğu için dönemle eşleşmiyor ve nicel arz hesabına katılmadı."
+}

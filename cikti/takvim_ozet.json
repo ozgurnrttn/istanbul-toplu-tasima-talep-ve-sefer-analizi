@@ -1,0 +1,23 @@
+{
+  "baslangic": "2023-03-01",
+  "bitis": "2023-05-31",
+  "gun": 92,
+  "calisma_gunu": 63,
+  "hafta_sonu": 26,
+  "resmi_tatil": 5,
+  "yarim_gun": 1,
+  "secim_gunu": 2,
+  "ramazan_gunu": 29,
+  "okul_kapali_gun": 33,
+  "isaretli_gunler": {
+    "2023-04-21": "Ramazan Bayramı 1. gün",
+    "2023-04-22": "Ramazan Bayramı 2. gün",
+    "2023-04-23": "Ramazan Bayramı 3. gün + Ulusal Egemenlik ve Çocuk Bayramı",
+    "2023-05-01": "Emek ve Dayanışma Günü",
+    "2023-05-19": "Atatürk'ü Anma, Gençlik ve Spor Bayramı",
+    "2023-04-20": "Ramazan Bayramı arifesi (öğleden sonra tatil)",
+    "2023-05-14": "Genel seçim 1. tur",
+    "2023-05-28": "Cumhurbaşkanlığı 2. tur"
+  },
+  "kapsam_disi": "Tekil etkinlikler (konser, maç, miting) kapsanmıyor; güvenilir açık kaynak bulunamadı."
+}

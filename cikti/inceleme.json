@@ -1,0 +1,405 @@
+{
+  "klasor": "veri",
+  "dosya_sayisi": 3,
+  "aylar": [
+    {
+      "dosya": "hourly_transportation_202303.csv",
+      "bayt": 1518643312,
+      "satir": 15409759,
+      "sutunlar": [
+        "transition_date",
+        "transition_hour",
+        "transport_type_id",
+        "road_type",
+        "line",
+        "transfer_type",
+        "number_of_passage",
+        "number_of_passenger",
+        "product_kind",
+        "transaction_type_desc",
+        "town",
+        "line_name",
+        "station_poi_desc_cd"
+      ],
+      "tarih_min": "2023-03-01",
+      "tarih_max": "2023-03-31",
+      "gun_sayisi": 31,
+      "saat_dagilimi": {
+        "17": 1131507,
+        "18": 1086907,
+        "16": 1074035,
+        "08": 1031327,
+        "07": 1000216,
+        "15": 991035,
+        "19": 914986,
+        "14": 899743,
+        "09": 887128,
+        "13": 851831,
+        "12": 827996,
+        "10": 772239,
+        "11": 772474,
+        "20": 729003,
+        "06": 668045,
+        "21": 602851,
+        "22": 487710,
+        "23": 314590,
+        "05": 185389,
+        "00": 105158,
+        "01": 28980,
+        "04": 16451,
+        "02": 16999,
+        "03": 13159
+      },
+      "road_type": {
+        "OTOYOL": 10221256,
+        "RAYLI": 4591892,
+        "DENİZ": 596611
+      },
+      "transfer_type": {
+        "Normal": 12567989,
+        "Aktarma": 2841770
+      },
+      "product_kind": {
+        "TAM": 4780263,
+        "UCRETSIZ": 3969103,
+        "INDIRIMLI1": 3936607,
+        "INDIRIMLI2": 2215453,
+        "PERSONEL": 419730,
+        "(bos)": 87843,
+        "KULLANILMAYAN_GRUBU": 425,
+        "DENETIM": 251,
+        "GIRIS_CIKIS": 84
+      },
+      "bos": {
+        "transition_date": 0,
+        "transition_hour": 0,
+        "transport_type_id": 0,
+        "road_type": 0,
+        "line": 0,
+        "transfer_type": 0,
+        "number_of_passage": 0,
+        "number_of_passenger": 0,
+        "product_kind": 87843,
+        "transaction_type_desc": 0,
+        "town": 396141,
+        "line_name": 0,
+        "station_poi_desc_cd": 9384098
+      },
+      "yolcu_toplam": 200305190,
+      "gecis_toplam": 205956805,
+      "gecis_kucuk_yolcu": 0,
+      "negatif_veya_sifir": 0,
+      "tekil_hat": 866,
+      "tekil_ilce": 39,
+      "tekil_durak": 386,
+      "en_yogun_10_hat": [
+        [
+          "34",
+          18933401
+        ],
+        [
+          "MARMARAY",
+          16219473
+        ],
+        [
+          "M2",
+          13183015
+        ],
+        [
+          "T1",
+          10361544
+        ],
+        [
+          "M1",
+          10264926
+        ],
+        [
+          "M4",
+          8310955
+        ],
+        [
+          "M5",
+          7602303
+        ],
+        [
+          "M7",
+          5788211
+        ],
+        [
+          "T4",
+          5465876
+        ],
+        [
+          "34A",
+          3898026
+        ]
+      ]
+    },
+    {
+      "dosya": "hourly_transportation_202304.csv",
+      "bayt": 1501287912,
+      "satir": 15235670,
+      "sutunlar": [
+        "transition_date",
+        "transition_hour",
+        "transport_type_id",
+        "road_type",
+        "line",
+        "transfer_type",
+        "number_of_passage",
+        "number_of_passenger",
+        "product_kind",
+        "transaction_type_desc",
+        "town",
+        "line_name",
+        "station_poi_desc_cd"
+      ],
+      "tarih_min": "2023-04-01",
+      "tarih_max": "2023-04-30",
+      "gun_sayisi": 30,
+      "saat_dagilimi": {
+        "08": 956532,
+        "07": 914254,
+        "17": 1116573,
+        "09": 837019,
+        "16": 1069630,
+        "18": 1076214,
+        "15": 995803,
+        "14": 913677,
+        "13": 865925,
+        "12": 832800,
+        "06": 612435,
+        "19": 873708,
+        "11": 768505,
+        "10": 753532,
+        "20": 698670,
+        "21": 629222,
+        "22": 532095,
+        "23": 366945,
+        "05": 171859,
+        "00": 151569,
+        "01": 42517,
+        "02": 22003,
+        "04": 17941,
+        "03": 16242
+      },
+      "road_type": {
+        "OTOYOL": 9809019,
+        "RAYLI": 4758295,
+        "DENİZ": 668356
+      },
+      "transfer_type": {
+        "Normal": 12367981,
+        "Aktarma": 2867689
+      },
+      "product_kind": {
+        "TAM": 4640210,
+        "UCRETSIZ": 3829217,
+        "INDIRIMLI1": 4160922,
+        "INDIRIMLI2": 2090350,
+        "PERSONEL": 432170,
+        "(bos)": 81852,
+        "KULLANILMAYAN_GRUBU": 492,
+        "DENETIM": 359,
+        "GIRIS_CIKIS": 98
+      },
+      "bos": {
+        "transition_date": 0,
+        "transition_hour": 0,
+        "transport_type_id": 0,
+        "road_type": 0,
+        "line": 0,
+        "transfer_type": 0,
+        "number_of_passage": 0,
+        "number_of_passenger": 0,
+        "product_kind": 81852,
+        "transaction_type_desc": 0,
+        "town": 402492,
+        "line_name": 0,
+        "station_poi_desc_cd": 8961893
+      },
+      "yolcu_toplam": 188148655,
+      "gecis_toplam": 195459331,
+      "gecis_kucuk_yolcu": 0,
+      "negatif_veya_sifir": 0,
+      "tekil_hat": 886,
+      "tekil_ilce": 39,
+      "tekil_durak": 385,
+      "en_yogun_10_hat": [
+        [
+          "34",
+          17822406
+        ],
+        [
+          "MARMARAY",
+          16101113
+        ],
+        [
+          "M2",
+          12348194
+        ],
+        [
+          "M1",
+          10310653
+        ],
+        [
+          "T1",
+          9828568
+        ],
+        [
+          "M4",
+          7805325
+        ],
+        [
+          "M5",
+          7279239
+        ],
+        [
+          "M7",
+          5533869
+        ],
+        [
+          "T4",
+          5201947
+        ],
+        [
+          "34A",
+          3680132
+        ]
+      ]
+    },
+    {
+      "dosya": "hourly_transportation_202305.csv",
+      "bayt": 1631797504,
+      "satir": 16530169,
+      "sutunlar": [
+        "transition_date",
+        "transition_hour",
+        "transport_type_id",
+        "road_type",
+        "line",
+        "transfer_type",
+        "number_of_passage",
+        "number_of_passenger",
+        "product_kind",
+        "transaction_type_desc",
+        "town",
+        "line_name",
+        "station_poi_desc_cd"
+      ],
+      "tarih_min": "2023-05-01",
+      "tarih_max": "2023-05-31",
+      "gun_sayisi": 31,
+      "saat_dagilimi": {
+        "08": 1065579,
+        "07": 1018843,
+        "14": 968821,
+        "09": 935401,
+        "15": 1051773,
+        "13": 924096,
+        "17": 1178301,
+        "12": 889813,
+        "18": 1152538,
+        "16": 1133234,
+        "10": 830739,
+        "11": 833079,
+        "19": 1031735,
+        "06": 687730,
+        "20": 822309,
+        "21": 679491,
+        "22": 546235,
+        "23": 357469,
+        "05": 199342,
+        "00": 120839,
+        "01": 39100,
+        "04": 21817,
+        "02": 23746,
+        "03": 18139
+      },
+      "road_type": {
+        "OTOYOL": 10745424,
+        "RAYLI": 5062188,
+        "DENİZ": 722557
+      },
+      "transfer_type": {
+        "Normal": 13420554,
+        "Aktarma": 3109615
+      },
+      "product_kind": {
+        "TAM": 4970333,
+        "INDIRIMLI1": 4593540,
+        "UCRETSIZ": 4107329,
+        "INDIRIMLI2": 2308826,
+        "PERSONEL": 457169,
+        "(bos)": 91921,
+        "DENETIM": 359,
+        "KULLANILMAYAN_GRUBU": 596,
+        "GIRIS_CIKIS": 96
+      },
+      "bos": {
+        "transition_date": 0,
+        "transition_hour": 0,
+        "transport_type_id": 0,
+        "road_type": 0,
+        "line": 0,
+        "transfer_type": 0,
+        "number_of_passage": 0,
+        "number_of_passenger": 0,
+        "product_kind": 91921,
+        "transaction_type_desc": 0,
+        "town": 418416,
+        "line_name": 0,
+        "station_poi_desc_cd": 9811652
+      },
+      "yolcu_toplam": 207816426,
+      "gecis_toplam": 214833749,
+      "gecis_kucuk_yolcu": 0,
+      "negatif_veya_sifir": 0,
+      "tekil_hat": 878,
+      "tekil_ilce": 39,
+      "tekil_durak": 384,
+      "en_yogun_10_hat": [
+        [
+          "34",
+          19693240
+        ],
+        [
+          "MARMARAY",
+          17813412
+        ],
+        [
+          "M2",
+          13339545
+        ],
+        [
+          "T1",
+          11143186
+        ],
+        [
+          "M1",
+          10884453
+        ],
+        [
+          "M4",
+          8524722
+        ],
+        [
+          "M5",
+          8009087
+        ],
+        [
+          "M7",
+          6033432
+        ],
+        [
+          "T4",
+          5627818
+        ],
+        [
+          "34A",
+          4062041
+        ]
+      ]
+    }
+  ]
+}

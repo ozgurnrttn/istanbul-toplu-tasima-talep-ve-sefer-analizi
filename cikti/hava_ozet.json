@@ -1,0 +1,37 @@
+{
+  "kaynak": "Open-Meteo Historical Weather API (ERA5), CC BY 4.0",
+  "noktalar": {
+    "avrupa_merkez": [
+      41.04,
+      28.98
+    ],
+    "avrupa_bati": [
+      41.0,
+      28.8
+    ],
+    "anadolu": [
+      40.99,
+      29.09
+    ]
+  },
+  "baslangic": "2023-03-01",
+  "bitis": "2023-05-31",
+  "saat_sayisi": 2208,
+  "beklenen_saat": 2208,
+  "eksik_deger": {
+    "sicaklik": 0,
+    "yagis": 0,
+    "ruzgar": 0,
+    "nem": 0
+  },
+  "sicaklik_min": 0.8,
+  "sicaklik_max": 27.5,
+  "sicaklik_ort": 12.3,
+  "noktalar_arasi_sicaklik_farki_ort": 0.86,
+  "noktalar_arasi_sicaklik_farki_max": 4.7,
+  "yagisli_saat": 513,
+  "yagisli_saat_pay": 0.2323,
+  "kuvvetli_yagisli_saat": 43,
+  "karli_saat": 5,
+  "toplam_yagis_mm": 535.9
+}

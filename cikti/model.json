@@ -1,0 +1,579 @@
+{
+  "egitim_gun": 61,
+  "test_gun": 31,
+  "hat_sayisi": 82,
+  "esik_yolcu": 1000000,
+  "egitim_satir": 120049,
+  "test_satir": 61008,
+  "ozellikler": [
+    "hat_kod",
+    "saat",
+    "hafta_gunu",
+    "ayin_gunu",
+    "hafta_sonu",
+    "resmi_tatil",
+    "yarim_gun",
+    "secim",
+    "ramazan",
+    "okul_kapali",
+    "calisma_gunu",
+    "sicaklik",
+    "yagis",
+    "yagisli",
+    "ruzgar"
+  ],
+  "sonuc": {
+    "taban1": {
+      "MAE": 314.9,
+      "WAPE": 0.1324
+    },
+    "taban2": {
+      "MAE": 335.4,
+      "WAPE": 0.141
+    },
+    "model_havasiz": {
+      "MAE": 282.9,
+      "WAPE": 0.1189
+    },
+    "model": {
+      "MAE": 306.6,
+      "WAPE": 0.1289
+    }
+  },
+  "secilen_model": "model_havasiz",
+  "secilen_modelin_taban1_uzerine_kazanci": 0.102,
+  "hava_degiskenlerini_eklemenin_etkisi": -0.0841,
+  "secim_gunu_notu": "Eğitim döneminde (1 Mart - 30 Nisan) hiç seçim günü yok. Model 'secim' değişkenini hiç 1 olarak görmedi; test setindeki iki seçim gününde bu yüzden tabandan kötü. Örneksiz değişken işe yaramaz - raporun bulgularından biri.",
+  "ozel_gunler": {
+    "tum test": {
+      "saat": 61008,
+      "WAPE_model_sade": 0.1189,
+      "WAPE_model_havali": 0.1289,
+      "WAPE_taban1": 0.1324
+    },
+    "olagan calisma gunu": {
+      "saat": 41328,
+      "WAPE_model_sade": 0.0877,
+      "WAPE_model_havali": 0.1009,
+      "WAPE_taban1": 0.1096
+    },
+    "resmi tatil": {
+      "saat": 3936,
+      "WAPE_model_sade": 0.2309,
+      "WAPE_model_havali": 0.2087,
+      "WAPE_taban1": 0.2973
+    },
+    "secim gunu": {
+      "saat": 3936,
+      "WAPE_model_sade": 0.6572,
+      "WAPE_model_havali": 0.7719,
+      "WAPE_taban1": 0.5135
+    },
+    "yagisli saat": {
+      "saat": 11316,
+      "WAPE_model_sade": 0.0964,
+      "WAPE_model_havali": 0.1108,
+      "WAPE_taban1": 0.1038
+    },
+    "zirve (07-09,17-19)": {
+      "saat": 15252,
+      "WAPE_model_sade": 0.1006,
+      "WAPE_model_havali": 0.1109,
+      "WAPE_taban1": 0.1335
+    }
+  },
+  "hat_bazinda": [
+    {
+      "hat": "34",
+      "yolcu": 19693212.0,
+      "WAPE_model_sade": 0.0801,
+      "WAPE_taban1": 0.113
+    },
+    {
+      "hat": "MARMARAY",
+      "yolcu": 17813280.0,
+      "WAPE_model_sade": 0.1225,
+      "WAPE_taban1": 0.1351
+    },
+    {
+      "hat": "M2",
+      "yolcu": 13339517.0,
+      "WAPE_model_sade": 0.103,
+      "WAPE_taban1": 0.1195
+    },
+    {
+      "hat": "T1",
+      "yolcu": 11143114.0,
+      "WAPE_model_sade": 0.1049,
+      "WAPE_taban1": 0.1136
+    },
+    {
+      "hat": "M1",
+      "yolcu": 10884411.0,
+      "WAPE_model_sade": 0.1133,
+      "WAPE_taban1": 0.1225
+    },
+    {
+      "hat": "M4",
+      "yolcu": 8524674.0,
+      "WAPE_model_sade": 0.0883,
+      "WAPE_taban1": 0.1162
+    },
+    {
+      "hat": "M5",
+      "yolcu": 8009014.0,
+      "WAPE_model_sade": 0.0993,
+      "WAPE_taban1": 0.1265
+    },
+    {
+      "hat": "M7",
+      "yolcu": 6033411.0,
+      "WAPE_model_sade": 0.0879,
+      "WAPE_taban1": 0.1199
+    },
+    {
+      "hat": "T4",
+      "yolcu": 5627804.0,
+      "WAPE_model_sade": 0.0934,
+      "WAPE_taban1": 0.1195
+    },
+    {
+      "hat": "34A",
+      "yolcu": 4062028.0,
+      "WAPE_model_sade": 0.0984,
+      "WAPE_taban1": 0.1232
+    },
+    {
+      "hat": "M3",
+      "yolcu": 2260410.0,
+      "WAPE_model_sade": 0.1848,
+      "WAPE_taban1": 0.2116
+    },
+    {
+      "hat": "M8",
+      "yolcu": 1353678.0,
+      "WAPE_model_sade": 0.1649,
+      "WAPE_taban1": 0.1764
+    },
+    {
+      "hat": "500T",
+      "yolcu": 987324.0,
+      "WAPE_model_sade": 0.1024,
+      "WAPE_taban1": 0.1128
+    },
+    {
+      "hat": "19F",
+      "yolcu": 833074.0,
+      "WAPE_model_sade": 0.1357,
+      "WAPE_taban1": 0.144
+    },
+    {
+      "hat": "11ÜS",
+      "yolcu": 829305.0,
+      "WAPE_model_sade": 0.1673,
+      "WAPE_taban1": 0.1474
+    },
+    {
+      "hat": "T5",
+      "yolcu": 827570.0,
+      "WAPE_model_sade": 0.1852,
+      "WAPE_taban1": 0.1869
+    },
+    {
+      "hat": "97",
+      "yolcu": 825262.0,
+      "WAPE_model_sade": 0.1117,
+      "WAPE_taban1": 0.1166
+    },
+    {
+      "hat": "132M",
+      "yolcu": 816579.0,
+      "WAPE_model_sade": 0.1348,
+      "WAPE_taban1": 0.1513
+    },
+    {
+      "hat": "14ES",
+      "yolcu": 793244.0,
+      "WAPE_model_sade": 0.1807,
+      "WAPE_taban1": 0.179
+    },
+    {
+      "hat": "19S",
+      "yolcu": 788796.0,
+      "WAPE_model_sade": 0.1736,
+      "WAPE_taban1": 0.1811
+    },
+    {
+      "hat": "10",
+      "yolcu": 784566.0,
+      "WAPE_model_sade": 0.1446,
+      "WAPE_taban1": 0.1458
+    },
+    {
+      "hat": "15B",
+      "yolcu": 732833.0,
+      "WAPE_model_sade": 0.1357,
+      "WAPE_taban1": 0.1259
+    },
+    {
+      "hat": "BESIKTAS-USK",
+      "yolcu": 732125.0,
+      "WAPE_model_sade": 0.2218,
+      "WAPE_taban1": 0.1696
+    },
+    {
+      "hat": "14B",
+      "yolcu": 731073.0,
+      "WAPE_model_sade": 0.139,
+      "WAPE_taban1": 0.1397
+    },
+    {
+      "hat": "131T",
+      "yolcu": 648027.0,
+      "WAPE_model_sade": 0.1184,
+      "WAPE_taban1": 0.1161
+    },
+    {
+      "hat": "15BK",
+      "yolcu": 623115.0,
+      "WAPE_model_sade": 0.1272,
+      "WAPE_taban1": 0.1189
+    },
+    {
+      "hat": "34T",
+      "yolcu": 610534.0,
+      "WAPE_model_sade": 0.1834,
+      "WAPE_taban1": 0.1438
+    },
+    {
+      "hat": "303A",
+      "yolcu": 605974.0,
+      "WAPE_model_sade": 0.1122,
+      "WAPE_taban1": 0.1068
+    },
+    {
+      "hat": "130Ş",
+      "yolcu": 599884.0,
+      "WAPE_model_sade": 0.1185,
+      "WAPE_taban1": 0.099
+    },
+    {
+      "hat": "USKUDAR-BSK",
+      "yolcu": 597374.0,
+      "WAPE_model_sade": 0.178,
+      "WAPE_taban1": 0.1897
+    },
+    {
+      "hat": "13",
+      "yolcu": 583312.0,
+      "WAPE_model_sade": 0.1474,
+      "WAPE_taban1": 0.1428
+    },
+    {
+      "hat": "522ST",
+      "yolcu": 580407.0,
+      "WAPE_model_sade": 0.1681,
+      "WAPE_taban1": 0.1497
+    },
+    {
+      "hat": "14R",
+      "yolcu": 578274.0,
+      "WAPE_model_sade": 0.1365,
+      "WAPE_taban1": 0.1492
+    },
+    {
+      "hat": "147",
+      "yolcu": 563876.0,
+      "WAPE_model_sade": 0.1869,
+      "WAPE_taban1": 0.1845
+    },
+    {
+      "hat": "146T",
+      "yolcu": 552539.0,
+      "WAPE_model_sade": 0.1565,
+      "WAPE_taban1": 0.1431
+    },
+    {
+      "hat": "131YS",
+      "yolcu": 540972.0,
+      "WAPE_model_sade": 0.1211,
+      "WAPE_taban1": 0.12
+    },
+    {
+      "hat": "M6",
+      "yolcu": 540100.0,
+      "WAPE_model_sade": 0.168,
+      "WAPE_taban1": 0.1411
+    },
+    {
+      "hat": "522",
+      "yolcu": 537286.0,
+      "WAPE_model_sade": 0.1359,
+      "WAPE_taban1": 0.1366
+    },
+    {
+      "hat": "132V",
+      "yolcu": 531672.0,
+      "WAPE_model_sade": 0.1557,
+      "WAPE_taban1": 0.1576
+    },
+    {
+      "hat": "142B",
+      "yolcu": 519875.0,
+      "WAPE_model_sade": 0.1554,
+      "WAPE_taban1": 0.1377
+    },
+    {
+      "hat": "M9",
+      "yolcu": 518910.0,
+      "WAPE_model_sade": 0.1803,
+      "WAPE_taban1": 0.144
+    },
+    {
+      "hat": "146",
+      "yolcu": 515269.0,
+      "WAPE_model_sade": 0.1802,
+      "WAPE_taban1": 0.1789
+    },
+    {
+      "hat": "76O",
+      "yolcu": 511962.0,
+      "WAPE_model_sade": 0.1555,
+      "WAPE_taban1": 0.1477
+    },
+    {
+      "hat": "132P",
+      "yolcu": 507130.0,
+      "WAPE_model_sade": 0.1272,
+      "WAPE_taban1": 0.1312
+    },
+    {
+      "hat": "418",
+      "yolcu": 501492.0,
+      "WAPE_model_sade": 0.1201,
+      "WAPE_taban1": 0.1099
+    },
+    {
+      "hat": "41ST",
+      "yolcu": 498076.0,
+      "WAPE_model_sade": 0.2231,
+      "WAPE_taban1": 0.227
+    },
+    {
+      "hat": "8A",
+      "yolcu": 495530.0,
+      "WAPE_model_sade": 0.2813,
+      "WAPE_taban1": 0.2731
+    },
+    {
+      "hat": "319",
+      "yolcu": 494016.0,
+      "WAPE_model_sade": 0.1564,
+      "WAPE_taban1": 0.1643
+    },
+    {
+      "hat": "12A",
+      "yolcu": 486711.0,
+      "WAPE_model_sade": 0.1539,
+      "WAPE_taban1": 0.1355
+    },
+    {
+      "hat": "11H",
+      "yolcu": 453456.0,
+      "WAPE_model_sade": 0.138,
+      "WAPE_taban1": 0.1419
+    },
+    {
+      "hat": "14BK",
+      "yolcu": 451279.0,
+      "WAPE_model_sade": 0.119,
+      "WAPE_taban1": 0.1217
+    },
+    {
+      "hat": "429A",
+      "yolcu": 445899.0,
+      "WAPE_model_sade": 0.1239,
+      "WAPE_taban1": 0.0987
+    },
+    {
+      "hat": "USKUDAR-EMN",
+      "yolcu": 439917.0,
+      "WAPE_model_sade": 0.2704,
+      "WAPE_taban1": 0.2941
+    },
+    {
+      "hat": "14A",
+      "yolcu": 433841.0,
+      "WAPE_model_sade": 0.1536,
+      "WAPE_taban1": 0.1533
+    },
+    {
+      "hat": "92Ş",
+      "yolcu": 433093.0,
+      "WAPE_model_sade": 0.1698,
+      "WAPE_taban1": 0.1724
+    },
+    {
+      "hat": "62",
+      "yolcu": 432926.0,
+      "WAPE_model_sade": 0.2413,
+      "WAPE_taban1": 0.2233
+    },
+    {
+      "hat": "37Y",
+      "yolcu": 432534.0,
+      "WAPE_model_sade": 0.1716,
+      "WAPE_taban1": 0.16
+    },
+    {
+      "hat": "14",
+      "yolcu": 421591.0,
+      "WAPE_model_sade": 0.2649,
+      "WAPE_taban1": 0.2145
+    },
+    {
+      "hat": "DT2",
+      "yolcu": 419216.0,
+      "WAPE_model_sade": 0.2208,
+      "WAPE_taban1": 0.2095
+    },
+    {
+      "hat": "132S",
+      "yolcu": 416245.0,
+      "WAPE_model_sade": 0.1427,
+      "WAPE_taban1": 0.1386
+    },
+    {
+      "hat": "BOGAZ",
+      "yolcu": 414373.0,
+      "WAPE_model_sade": 0.3207,
+      "WAPE_taban1": 0.2713
+    },
+    {
+      "hat": "93M",
+      "yolcu": 410066.0,
+      "WAPE_model_sade": 0.1713,
+      "WAPE_taban1": 0.162
+    },
+    {
+      "hat": "63",
+      "yolcu": 398669.0,
+      "WAPE_model_sade": 0.204,
+      "WAPE_taban1": 0.22
+    },
+    {
+      "hat": "TCDD-GH",
+      "yolcu": 397276.0,
+      "WAPE_model_sade": 0.1506,
+      "WAPE_taban1": 0.1594
+    },
+    {
+      "hat": "76D",
+      "yolcu": 392262.0,
+      "WAPE_model_sade": 0.1536,
+      "WAPE_taban1": 0.1155
+    },
+    {
+      "hat": "14ŞB",
+      "yolcu": 391378.0,
+      "WAPE_model_sade": 0.1382,
+      "WAPE_taban1": 0.1285
+    },
+    {
+      "hat": "38B",
+      "yolcu": 391101.0,
+      "WAPE_model_sade": 0.204,
+      "WAPE_taban1": 0.1934
+    },
+    {
+      "hat": "19E",
+      "yolcu": 387660.0,
+      "WAPE_model_sade": 0.2586,
+      "WAPE_taban1": 0.2075
+    },
+    {
+      "hat": "41E",
+      "yolcu": 384163.0,
+      "WAPE_model_sade": 0.1671,
+      "WAPE_taban1": 0.1462
+    },
+    {
+      "hat": "336E",
+      "yolcu": 376966.0,
+      "WAPE_model_sade": 0.1905,
+      "WAPE_taban1": 0.1766
+    },
+    {
+      "hat": "36L",
+      "yolcu": 376869.0,
+      "WAPE_model_sade": 0.1862,
+      "WAPE_taban1": 0.1794
+    },
+    {
+      "hat": "DT1",
+      "yolcu": 375926.0,
+      "WAPE_model_sade": 0.2152,
+      "WAPE_taban1": 0.2109
+    },
+    {
+      "hat": "98S",
+      "yolcu": 375569.0,
+      "WAPE_model_sade": 0.1988,
+      "WAPE_taban1": 0.1782
+    },
+    {
+      "hat": "KM11",
+      "yolcu": 364158.0,
+      "WAPE_model_sade": 0.1309,
+      "WAPE_taban1": 0.116
+    },
+    {
+      "hat": "29D",
+      "yolcu": 363623.0,
+      "WAPE_model_sade": 0.2312,
+      "WAPE_taban1": 0.2229
+    },
+    {
+      "hat": "55T",
+      "yolcu": 361743.0,
+      "WAPE_model_sade": 0.1763,
+      "WAPE_taban1": 0.168
+    },
+    {
+      "hat": "86V",
+      "yolcu": 351436.0,
+      "WAPE_model_sade": 0.1722,
+      "WAPE_taban1": 0.1444
+    },
+    {
+      "hat": "20K",
+      "yolcu": 345487.0,
+      "WAPE_model_sade": 0.1622,
+      "WAPE_taban1": 0.1448
+    },
+    {
+      "hat": "20Ü",
+      "yolcu": 345434.0,
+      "WAPE_model_sade": 0.1892,
+      "WAPE_taban1": 0.1456
+    },
+    {
+      "hat": "BN1",
+      "yolcu": 343372.0,
+      "WAPE_model_sade": 0.1941,
+      "WAPE_taban1": 0.1663
+    },
+    {
+      "hat": "15TY",
+      "yolcu": 334027.0,
+      "WAPE_model_sade": 0.2146,
+      "WAPE_taban1": 0.2082
+    },
+    {
+      "hat": "98",
+      "yolcu": 323069.0,
+      "WAPE_model_sade": 0.2293,
+      "WAPE_taban1": 0.2028
+    }
+  ]
+}

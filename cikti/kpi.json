@@ -1,0 +1,133 @@
+{
+  "kapsanan_hat": [
+    "M1",
+    "M2",
+    "M3",
+    "M4",
+    "M6",
+    "M9",
+    "T4",
+    "F1",
+    "T3",
+    "TF2"
+  ],
+  "olagan_gun": {
+    "cumartesi": 12,
+    "hafta ici": 62,
+    "pazar": 10
+  },
+  "hat_karsilastirmasi": [
+    {
+      "hat": "TF2",
+      "sabah_sefer_basina": 4.2,
+      "aksam_sefer_basina": 17.3,
+      "aksam_sabah_farki_yuzde": 314.1,
+      "sabah_sefer": 24,
+      "aksam_sefer": 36,
+      "en_yogun_saat": 15,
+      "en_yogun_sefer_basina": 19.5,
+      "gun_ortalamasi_sefer_basina": 12.7
+    },
+    {
+      "hat": "F1",
+      "sabah_sefer_basina": 19.9,
+      "aksam_sefer_basina": 47.5,
+      "aksam_sabah_farki_yuzde": 138.2,
+      "sabah_sefer": 72,
+      "aksam_sefer": 72,
+      "en_yogun_saat": 18,
+      "en_yogun_sefer_basina": 57.3,
+      "gun_ortalamasi_sefer_basina": 27.6
+    },
+    {
+      "hat": "M6",
+      "sabah_sefer_basina": 88.6,
+      "aksam_sefer_basina": 147.4,
+      "aksam_sabah_farki_yuzde": 66.3,
+      "sabah_sefer": 40,
+      "aksam_sefer": 40,
+      "en_yogun_saat": 18,
+      "en_yogun_sefer_basina": 175.9,
+      "gun_ortalamasi_sefer_basina": 74.2
+    },
+    {
+      "hat": "M3",
+      "sabah_sefer_basina": 318.2,
+      "aksam_sefer_basina": 506.9,
+      "aksam_sabah_farki_yuzde": 59.3,
+      "sabah_sefer": 60,
+      "aksam_sefer": 53,
+      "en_yogun_saat": 18,
+      "en_yogun_sefer_basina": 689.6,
+      "gun_ortalamasi_sefer_basina": 248.9
+    },
+    {
+      "hat": "M2",
+      "sabah_sefer_basina": 768.6,
+      "aksam_sefer_basina": 1125.1,
+      "aksam_sabah_farki_yuzde": 46.4,
+      "sabah_sefer": 127,
+      "aksam_sefer": 124,
+      "en_yogun_saat": 18,
+      "en_yogun_sefer_basina": 1343.6,
+      "gun_ortalamasi_sefer_basina": 770.4
+    },
+    {
+      "hat": "M1",
+      "sabah_sefer_basina": 629.8,
+      "aksam_sefer_basina": 794.5,
+      "aksam_sabah_farki_yuzde": 26.2,
+      "sabah_sefer": 125,
+      "aksam_sefer": 120,
+      "en_yogun_saat": 18,
+      "en_yogun_sefer_basina": 957.3,
+      "gun_ortalamasi_sefer_basina": 502.9
+    },
+    {
+      "hat": "M4",
+      "sabah_sefer_basina": 896.9,
+      "aksam_sefer_basina": 1014.3,
+      "aksam_sabah_farki_yuzde": 13.1,
+      "sabah_sefer": 77,
+      "aksam_sefer": 78,
+      "en_yogun_saat": 18,
+      "en_yogun_sefer_basina": 1250.1,
+      "gun_ortalamasi_sefer_basina": 691.1
+    },
+    {
+      "hat": "T4",
+      "sabah_sefer_basina": 586.8,
+      "aksam_sefer_basina": 631.4,
+      "aksam_sabah_farki_yuzde": 7.6,
+      "sabah_sefer": 75,
+      "aksam_sefer": 85,
+      "en_yogun_saat": 7,
+      "en_yogun_sefer_basina": 781.6,
+      "gun_ortalamasi_sefer_basina": 459.3
+    },
+    {
+      "hat": "T3",
+      "sabah_sefer_basina": 43.5,
+      "aksam_sefer_basina": 43.9,
+      "aksam_sabah_farki_yuzde": 0.7,
+      "sabah_sefer": 17,
+      "aksam_sefer": 18,
+      "en_yogun_saat": 15,
+      "en_yogun_sefer_basina": 53.2,
+      "gun_ortalamasi_sefer_basina": 38.8
+    },
+    {
+      "hat": "M9",
+      "sabah_sefer_basina": 196.1,
+      "aksam_sefer_basina": 118.8,
+      "aksam_sabah_farki_yuzde": -39.4,
+      "sabah_sefer": 36,
+      "aksam_sefer": 36,
+      "en_yogun_saat": 7,
+      "en_yogun_sefer_basina": 274.5,
+      "gun_ortalamasi_sefer_basina": 85.7
+    }
+  ],
+  "aksami_agir_hat": 9,
+  "tanim_notu": "Pay biniş sayısıdır; araç içi doluluk değildir. Araç kapasitesi açık veride olmadığı için hatlar arası değil, hat içi saat karşılaştırması yapılır."
+}

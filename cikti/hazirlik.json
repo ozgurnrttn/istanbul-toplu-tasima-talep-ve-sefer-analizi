@@ -1,0 +1,28 @@
+{
+  "dosya": [
+    "hourly_transportation_202303.csv",
+    "hourly_transportation_202304.csv",
+    "hourly_transportation_202305.csv"
+  ],
+  "okunan_satir": 47175598,
+  "sayim_disi_satir": 2760,
+  "sayim_disi_yolcu": 2910,
+  "bos_bilet_satir": 261616,
+  "bos_ilce_satir": 1216982,
+  "durak_bos_satir": 28157643,
+  "panel_satir": 1189346,
+  "ilce_satir": 80828,
+  "tarih_min": "2023-03-01",
+  "tarih_max": "2023-05-31",
+  "gun": 92,
+  "hat": 901,
+  "mod": [
+    "DENİZ",
+    "OTOYOL",
+    "RAYLI"
+  ],
+  "yolcu_toplam": 596267361,
+  "aktarma_pay": 0.0921,
+  "ucretsiz_pay": 0.145,
+  "tam_pay": 0.3787
+}
