@@ -18,8 +18,10 @@
 |---|---|
 | **Sorun** | Toplu taşımada sefer sıklığını talebe göre ayarlamak; bunun için talebin saatlik şeklini çıkarmak, hava ve takvimin etkisini ölçmek ve mevcut tarifenin talebe uyup uymadığını sınamak. |
 | **Yaklaşım** | 901 hatta 92 gün boyunca saatlik 47,2 milyon kaydı hat × gün × saat paneline indirdim; üzerine ERA5 hava verisi ve elle doğrulanmış bir takvim katmanı ekledim. Arz tarafını GTFS tarifesinden çıkarıp İBB'nin kendi resmî sefer sayılarıyla çapraz doğruladım, yalnızca tutan hatlarda kullandım. |
-| **Bulgu** | Saatlik arzı doğrulanabilen 10 hattın 9'unda sefer başına yolcu akşam zirvesinde sabahtan ağır, ama sefer sayıları neredeyse eşit; M3'te akşam seferi sabahtan *az*. Takvim havadan kat kat önemli: yağışın zirve saatlerdeki net etkisi %−1,1, seçim pazarında talep diğer pazarlara göre %−31,0. Tahmin modeline hava değişkenlerini eklemek test hatasını %8,4 *artırdı*. |
-| **Önerilen aksiyon** | Akşam zirvesindeki sefer sayısını metro ve tramvay hatlarında %32 artırmak (M2 +58, M3 +31, M1 +31, M6 +27); M3'ü önceliklendirmek, çünkü tek hat orada arz talebin ters yönünde hareket ediyor. Otobüs ve metrobüs için öneri yapılamadı — dönemle uyumlu tarife verisi yok. |
+| **Bulgu** | Saatlik arzı doğrulanabilen 10 hattın 9'unda sefer başına yolcu akşam zirvesinde sabahtan ağır, ama sefer sayıları neredeyse eşit; M3'te akşam seferi sabahtan az. Takvim havadan kat kat önemli; hava değişkenleri tahmin hatasını %8,4 artırdığı için modelden çıkarıldı. İBB'nin iki arz kaynağı 17 raylı hattın 7'sinde çelişiyor. |
+| **Önerilen aksiyon** | Akşam zirvesindeki sefer sayısını metro ve tramvay hatlarında yaklaşık üçte bir artırmak (M2 +58, M3 +31, M1 +31, M6 +27) ve M3'ü önceliklendirmek. Öneri yalnızca arzı doğrulanan 10 raylı hattı (yolcunun %20,4'ü) kapsıyor; otobüs ve metrobüs için döneme uygun tarife verisi yok. |
+
+Ayrıntılı anlatım: [ozgurnurettinozturk.com/istanbul-toplu-tasima-talep-ve-sefer-analizi](https://ozgurnurettinozturk.com/istanbul-toplu-tasima-talep-ve-sefer-analizi)
 <!-- /ozet -->
 
 ## Rapor ne yapıyor
