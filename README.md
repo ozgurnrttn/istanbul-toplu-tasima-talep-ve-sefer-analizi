@@ -21,7 +21,7 @@
 | **Bulgu** | Saatlik arzı doğrulanabilen 10 hattın 9'unda sefer başına yolcu akşam zirvesinde sabahtan ağır, ama sefer sayıları neredeyse eşit; M3'te akşam seferi sabahtan az. Takvim havadan kat kat önemli; hava değişkenleri tahmin hatasını %8,4 artırdığı için modelden çıkarıldı. İBB'nin iki arz kaynağı 17 raylı hattın 7'sinde çelişiyor. |
 | **Önerilen aksiyon** | Akşam zirvesindeki sefer sayısını metro ve tramvay hatlarında yaklaşık üçte bir artırmak (M2 +58, M3 +31, M1 +31, M6 +27) ve M3'ü önceliklendirmek. Öneri yalnızca arzı doğrulanan 10 raylı hattı (yolcunun %20,4'ü) kapsıyor; otobüs ve metrobüs için döneme uygun tarife verisi yok. |
 
-Ayrıntılı anlatım: [ozgurnurettinozturk.com/istanbul-toplu-tasima-talep-ve-sefer-analizi](https://ozgurnurettinozturk.com/istanbul-toplu-tasima-talep-ve-sefer-analizi)
+Ayrıntılı anlatım: [ozgurnurettinozturk.com/istanbul-toplu-tasima-talep-ve-sefer-analizi](https://ozgurnurettinozturk.com/projeler/istanbul-toplu-tasima-talep-ve-sefer-analizi)
 <!-- /ozet -->
 
 ## Rapor ne yapıyor
